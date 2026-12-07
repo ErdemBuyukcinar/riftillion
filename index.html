@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riftillion</title>
+<meta name="claude:search" content="Riftillion is a daily League of Legends trivia game in the style of Krillion and Minellion. Each round has seven prompts about champions, regions, items, runes, skins and the Rift; you type an answer before the timer ends, and rarer answers earn more LP. Your LP climbs a ranked ladder from Iron to Challenger, drawn in deep blue and gold like a game client.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game client at night — confident, gold-trimmed, a little ceremonial
+   IDEA: a ranked ladder; every rare answer lifts you a tier
+   PICTURE: the live game card beside a tall ladder of ten gem tiers that fills as LP rises
+   COLOUR and TYPE: abyss blue #091428, gold #c8aa6e, hextech teal accent; Cinzel titles, Barlow text
+   LAYOUT: modest title, then game card + ladder side by side; under 720px the ladder becomes a row on top */
+:root{color-scheme:dark;--bg:#091428;--bg2:#0d1c36;--panel:#0f2140;--line:#24406a;--ink:#efe6d2;--mute:#9fb0c4;--gold:#c8aa6e;--gold2:#f0d8a0;--hex:#0ac8b9;--bad:#ff7a6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16335e 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--hex);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1240px;margin:auto}
+.top h1{font:800 clamp(32px,5vw,46px)/1.05 Cinzel,serif;margin:0;color:var(--gold2);letter-spacing:.02em}
+.top p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.stats{display:flex;gap:18px;color:var(--mute);font-size:14px}
+.stats b{display:block;color:var(--ink);font-size:20px;line-height:1.1}
+</style>
+<header class="top">
+  <div><h1>Riftillion</h1><p>Günlük League of Legends bilgi yarışması. Nadir cevaplar daha çok LP kazandırır.</p></div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:14px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:6px;padding:clamp(20px,3.4vw,38px);min-height:470px;box-shadow:0 0 0 1px #0006,0 20px 50px #0008;position:relative}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid #c8aa6e33;border-radius:3px;pointer-events:none}
+.scr[hidden]{display:none}
+h2{font:700 clamp(24px,3.4vw,34px)/1.12 Cinzel,serif;margin:0 0 12px;color:var(--gold2);text-wrap:balance}
+.lead{color:var(--mute);max-width:60ch;margin:0 0 18px}
+.btn{min-height:46px;padding:10px 22px;border-radius:3px;border:1px solid var(--gold);background:linear-gradient(180deg,#1e3a5c,#12284a);color:var(--gold2);font-weight:700;letter-spacing:.02em}
+.btn:hover{background:linear-gradient(180deg,#285079,#173560)}
+.btn.pri{background:linear-gradient(180deg,#0ac8b9,#058a80);border-color:#7fffe9;color:#04201d}
+.btn.pri:hover{filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 0}
+.how div{border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#0a1830;font-size:15px;color:var(--mute)}
+.how b{display:block;color:var(--ink);font-size:16px}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:14px}
+.tiers span{border:1px solid currentColor;border-radius:99px;padding:3px 10px}
+</style>
+<main class="wrap">
+<section class="card">
+  <div class="scr" id="home">
+    <h2>Yedi soru. Yirmi saniye. Herkesin aklına gelmeyeni bul.</h2>
+    <p class="lead">Her soruda bir şampiyon, eşya, rün ya da başka bir League of Legends şeyi yaz. Ne kadar az oyuncu aynı cevabı verirse o kadar çok LP kazanırsın. Iron'dan başla, Challenger'a tırman.</p>
+    <div class="row"><button class="btn pri" id="bDaily">Bugünün maçı</button><button class="btn" id="bUnl">Sınırsız mod</button></div>
+    <div class="how">
+      <div><b>7 soru</b>Günlük set herkes için aynıdır. Sınırsız modda istediğin kadar yeni set oynarsın.</div>
+      <div><b>20 saniye</b>Süre dolarsa o sorudan 0 LP alırsın. Geçersiz cevapta tekrar deneyebilirsin.</div>
+      <div><b>Kısaltmalar geçer</b>MF, J4, IE, BotRK gibi yaygın kısaltmalar ve küçük yazım hataları kabul edilir.</div>
+    </div>
+    <div class="tiers" id="tierKey"></div>
+  </div>
+
+<style>
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:10px}
+.meta b{color:var(--gold);font-weight:700}
+.bar{height:6px;background:#06101f;border-radius:9px;overflow:hidden;margin-bottom:22px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--hex),var(--gold));transform-origin:left;transition:transform .1s linear}
+.bar.low i{background:var(--bad)}
+.q{font:600 clamp(22px,3vw,30px)/1.2 Cinzel,serif;margin:0 0 20px;text-wrap:balance}
+.q b{color:var(--hex)}
+form.in{display:flex;gap:10px}
+form.in input{flex:1;min-height:52px;font:500 18px Barlow,sans-serif;padding:10px 14px;border-radius:3px;border:1px solid var(--line);background:#06101f;color:var(--ink)}
+form.in input:focus{border-color:var(--hex);outline:none;box-shadow:0 0 0 3px #0ac8b933}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.msg{min-height:24px;margin-top:8px;font-size:15px;color:var(--bad)}
+.rev{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:16px 18px;background:#0a1830;animation:up .3s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.rev .ans{font:700 26px/1.15 Cinzel,serif}
+.rev .tier{font-weight:700;font-size:18px}
+.rev p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.rev p b{color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+  <div class="scr" id="play" hidden>
+    <div class="meta"><span id="pNum"></span><span><b id="pLp">0</b> LP</span></div>
+    <div class="bar" id="bar"><i id="barI"></i></div>
+    <p class="q" id="pQ"></p>
+    <form class="in" id="form" autocomplete="off"><input id="inp" aria-label="Cevabın" placeholder="Cevabını yaz…" spellcheck="false"><button class="btn pri" id="bGo">Gönder</button></form>
+    <div class="msg" id="msg" role="status"></div>
+    <div id="rev"></div>
+    <p class="note">Oyuncu oranları tahminidir; gerçek oyuncu verisi değildir.</p>
+  </div>
+
+<style>
+.res{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}
+.res td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.res td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.res small{display:block;color:var(--mute)}
+.big{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
+.big .gem{width:54px;height:54px}
+.big b{font:800 clamp(28px,4vw,40px)/1 Cinzel,serif;display:block}
+.big span{color:var(--mute)}
+textarea.share{width:100%;min-height:120px;margin-top:10px;background:#06101f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:14px/1.4 Barlow,sans-serif}
+</style>
+  <div class="scr" id="end" hidden>
+    <h2 id="eTitle">Maç bitti</h2>
+    <div class="big"><div class="gem" id="eGem"></div><div><b id="eRank"></b><span id="eLp"></span></div></div>
+    <table class="res stack"><thead><tr><th>Soru</th><th>Cevap</th><th>LP</th></tr></thead><tbody id="eRows"></tbody></table>
+    <div class="row"><button class="btn pri" id="bShare">Sonucu kopyala</button><button class="btn" id="bAgain">Sınırsız: yeni set</button><button class="btn" id="bHome">Ana ekran</button></div>
+    <div id="shareBox"></div>
+  </div>
+</section>
+
+<style>
+.lad{background:linear-gradient(180deg,#0c1a33,#081328);border:1px solid var(--line);border-radius:6px;padding:16px 14px;position:relative}
+.lad h3{margin:0 0 10px;font:700 15px Cinzel,serif;color:var(--gold)}
+.steps{list-style:none;margin:0;padding:0 0 0 22px;display:flex;flex-direction:column-reverse;gap:6px;position:relative}
+.trk{position:absolute;left:6px;top:4px;bottom:4px;width:4px;background:#06101f;border-radius:4px;overflow:hidden}
+.trk i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:linear-gradient(0deg,var(--hex),var(--gold2));transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.steps li{display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:3px;color:var(--mute);font-size:14px;transition:background .3s}
+.steps li b{color:var(--ink);font-weight:600;font-size:15px}
+.steps li span{margin-left:auto;font-size:13px}
+.steps li.on{background:#c8aa6e22;color:var(--gold2)}
+.steps li.on b{color:var(--gold2)}
+.steps li.dim{opacity:.5}
+.gem{width:26px;height:26px;flex:none;position:relative}
+.gem::before{content:"";position:absolute;inset:3px;transform:rotate(45deg);background:linear-gradient(135deg,#fff8 0,var(--c) 38%,#000a 100%);border:1px solid #fff6;box-shadow:0 0 10px var(--c)}
+.gem::after{content:"";position:absolute;inset:9px;transform:rotate(45deg);background:#ffffff55}
+@media(max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .lad{order:-1;padding:12px}
+  .steps{flex-direction:row;padding:0 0 14px;gap:2px;justify-content:space-between}
+  .trk{left:4px;right:4px;top:auto;bottom:0;width:auto;height:4px}
+  .trk i{top:0;bottom:0;height:auto;width:calc(var(--p,0)*1%)}
+  .steps li{flex-direction:column;padding:2px;gap:2px}
+  .steps li b,.steps li span{display:none}
+  .lad h3{font-size:14px}
+  form.in{flex-direction:column}
+}
+</style>
+<aside class="lad" aria-label="Rank merdiveni">
+  <h3 id="ladT">Rank: Iron</h3>
+  <ol class="steps" id="steps"></ol>
+</aside>
+</main>
+
+<style>
+.foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 30px;color:var(--mute);font-size:13px}
+</style>
+<footer class="foot">Riftillion bağımsız bir hayran oyunudur; Riot Games tarafından onaylanmamıştır ve Riot Games ile bağlantılı değildir. League of Legends ve ilgili adlar Riot Games, Inc.'in ticari markalarıdır. Krillion ve Minellion'dan esinlenmiştir.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), sp=s=>s.split("|");
+const CH=sp("Aatrox|Ahri|Akali|Akshan|Alistar|Ambessa|Amumu|Anivia|Annie|Aphelios|Ashe|Aurelion Sol|Aurora|Azir|Bard|Bel'Veth|Blitzcrank|Brand|Braum|Briar|Caitlyn|Camille|Cassiopeia|Cho'Gath|Corki|Darius|Diana|Dr. Mundo|Draven|Ekko|Elise|Evelynn|Ezreal|Fiddlesticks|Fiora|Fizz|Galio|Gangplank|Garen|Gnar|Gragas|Graves|Gwen|Hecarim|Heimerdinger|Hwei|Illaoi|Irelia|Ivern|Janna|Jarvan IV|Jax|Jayce|Jhin|Jinx|K'Sante|Kai'Sa|Kalista|Karma|Karthus|Kassadin|Katarina|Kayle|Kayn|Kennen|Kha'Zix|Kindred|Kled|Kog'Maw|LeBlanc|Lee Sin|Leona|Lillia|Lissandra|Locke|Lucian|Lulu|Lux|Malphite|Malzahar|Maokai|Master Yi|Mel|Milio|Miss Fortune|Mordekaiser|Morgana|Naafiri|Nami|Nasus|Nautilus|Neeko|Nidalee|Nilah|Nocturne|Nunu & Willump|Olaf|Orianna|Ornn|Pantheon|Poppy|Pyke|Qiyana|Quinn|Rakan|Rammus|Rek'Sai|Rell|Renata Glasc|Renekton|Rengar|Riven|Rumble|Ryze|Samira|Sejuani|Senna|Seraphine|Sett|Shaco|Shen|Shyvana|Singed|Sion|Sivir|Skarner|Smolder|Sona|Soraka|Swain|Sylas|Syndra|Tahm Kench|Taliyah|Talon|Taric|Teemo|Thresh|Tristana|Trundle|Tryndamere|Twisted Fate|Twitch|Udyr|Urgot|Varus|Vayne|Veigar|Vel'Koz|Vex|Vi|Viego|Viktor|Vladimir|Volibear|Warwick|Wukong|Xayah|Xerath|Xin Zhao|Yasuo|Yone|Yorick|Yunara|Yuumi|Zaahen|Zac|Zed|Zeri|Ziggs|Zilean|Zoe|Zyra");
+const ITEMS=sp("Infinity Edge|Rabadon's Deathcap|Trinity Force|Zhonya's Hourglass|Guardian Angel|Blade of the Ruined King|Doran's Blade|Doran's Ring|Doran's Shield|Bloodthirster|Thornmail|Black Cleaver|Warmog's Armor|Health Potion|Control Ward|Sunfire Aegis|Kraken Slayer|Lord Dominik's Regards|Mortal Reminder|Rapid Firecannon|Statikk Shiv|Runaan's Hurricane|Phantom Dancer|Void Staff|Morellonomicon|Luden's Companion|Liandry's Torment|Banshee's Veil|Rylai's Crystal Scepter|Lich Bane|Nashor's Tooth|Shadowflame|Cosmic Drive|Rod of Ages|Archangel's Staff|Seraph's Embrace|Manamune|Muramana|Youmuu's Ghostblade|Edge of Night|Duskblade of Draktharr|Serylda's Grudge|Death's Dance|Sterak's Gage|Maw of Malmortius|Wit's End|Titanic Hydra|Ravenous Hydra|Profane Hydra|Hullbreaker|Frozen Heart|Abyssal Mask|Dead Man's Plate|Gargoyle Stoneplate|Jak'Sho, The Protean|Heartsteel|Unending Despair|Kaenic Rookern|Redemption|Mikael's Blessing|Locket of the Iron Solari|Knight's Vow|Zeke's Convergence|Ardent Censer|Staff of Flowing Water|Moonstone Renewer|Shurelya's Battlesong|Imperial Mandate|Navori Flickerblade|Essence Reaver|Spear of Shojin|Eclipse|Hubris|Opportunity|Axiom Arc|Umbral Glaive|Serpent's Fang|Iceborn Gauntlet|Riftmaker|Malignance|Horizon Focus|Stormsurge|Blackfire Torch|Terminus|Experimental Hexplate|Stridebreaker|Sundered Sky|Chempunk Chainsword|Mercurial Scimitar|Quicksilver Sash|Randuin's Omen|Spirit Visage|Force of Nature|Mejai's Soulstealer|Dark Seal|Cull|Long Sword|B. F. Sword|Needlessly Large Rod|Amplifying Tome|Blasting Wand|Cloth Armor|Chain Vest|Null-Magic Mantle|Negatron Cloak|Ruby Crystal|Sapphire Crystal|Giant's Belt|Dagger|Recurve Bow|Pickaxe|Tear of the Goddess|Zeal|Sheen|Kindlegem|Bramble Vest|Hextech Alternator|Lost Chapter|Executioner's Calling|Oblivion Orb|Caulfield's Warhammer|Phage|Tiamat|Vampiric Scepter|Kircheis Shard|Noonquiver|Glowing Mote|Aether Wisp|Fiendish Codex|Seeker's Armguard|Winged Moonplate|Spectre's Cowl|Warden's Mail|Hearthbound Axe|Boots|Berserker's Greaves|Sorcerer's Shoes|Plated Steelcaps|Mercury's Treads|Ionian Boots of Lucidity|Boots of Swiftness|Symbiotic Soles|Stealth Ward|Oracle Lens|Farsight Alteration|Refillable Potion|Corrupting Potion|Elixir of Iron|Elixir of Sorcery|Elixir of Wrath|World Atlas|Hextech Gunblade|Frozen Mallet|Ohmwrecker|Deathfire Grasp|Sword of the Divine|Spellthief's Edge|Relic Shield|Steel Shoulderguards|Spectral Sickle|Bami's Cinder|Goredrinker|Divine Sunderer|Galeforce|Everfrost|Prowler's Claw|Night Harvester|Crown of the Shattered Queen|Turbo Chemtank");
+const RUNES=sp("Press the Attack|Lethal Tempo|Fleet Footwork|Conqueror|Overheal|Triumph|Presence of Mind|Legend: Alacrity|Legend: Haste|Legend: Bloodline|Coup de Grace|Cut Down|Last Stand|Electrocute|Dark Harvest|Hail of Blades|Predator|Cheap Shot|Taste of Blood|Sudden Impact|Eyeball Collection|Zombie Ward|Ghost Poro|Sixth Sense|Grisly Mementos|Deep Ward|Treasure Hunter|Relentless Hunter|Ultimate Hunter|Ingenious Hunter|Summon Aery|Arcane Comet|Phase Rush|Nullifying Orb|Manaflow Band|Nimbus Cloak|Axiom Arcanist|Transcendence|Celerity|Absolute Focus|Scorch|Waterwalking|Gathering Storm|Grasp of the Undying|Aftershock|Guardian|Demolish|Font of Life|Shield Bash|Conditioning|Second Wind|Bone Plating|Overgrowth|Revitalize|Unflinching|Glacial Augment|Unsealed Spellbook|First Strike|Kleptomancy|Hextech Flashtraption|Magical Footwear|Cash Back|Triple Tonic|Perfect Timing|Time Warp Tonic|Biscuit Delivery|Cosmic Insight|Approach Velocity|Jack of All Trades|Future's Market|Minion Dematerializer");
+const SKINS=sp("Star Guardian|PROJECT|K/DA|Arcade|Pool Party|Spirit Blossom|High Noon|Blood Moon|Battle Academia|Dark Star|Prestige|Elderwood|True Damage|Pentakill|Coven|Mecha Kingdoms|Lunar Revel|Snowdown|Cosmic|Odyssey|Infernal|Arcana|Space Groove|Soul Fighter|Heartsteel|Faerie Court|Anima Squad|Program|Worlds|Victorious|Withered Rose|Inkshadow|Porcelain|Empyrean|Sentinel|Ruined|Debonair|Hextech|Battle Bunny|Sugar Rush|Café Cuties|Pajama Guardian|Dragonmancer|Dragonslayer|Arclight|Lancer|Super Galaxy|Galaxy Slayer|Bewitching|Mecha|Crime City|Bilgewater|Justicar|Eclipse|Dawnbringer|Nightbringer|Order of the Lotus|Gun Goddess|Steel Valkyries|Pulsefire|Spirit Guard|Firecracker|Shan Hai Scrolls|Broken Covenant|Frostblade|Winterblessed|Primordian|Fright Night|Masque of the Black Rose|Dark Cosmic|Arcane");
+const MODES=sp("Summoner's Rift|Howling Abyss|ARAM|URF|ARURF|Arena|Twisted Treeline|Crystal Scar|Dominion|One for All|Nexus Blitz|Ultimate Spellbook|Swarm|Doom Bots|Clash|Ranked Solo/Duo|Ranked Flex|Draft Pick|Blind Pick|Quickplay|Brawl|Ascension|Hexakill|Legend of the Poro King|Black Market Brawlers|Odyssey: Extraction|Invasion|Nexus Siege|Butcher's Bridge|Practice Tool|Co-op vs. AI|Showdown|Teamfight Tactics");
+const RIFT=sp("Baron Nashor|Elder Dragon|Rift Herald|Voidgrubs|Atakhan|Dragon|Infernal Drake|Ocean Drake|Mountain Drake|Cloud Drake|Hextech Drake|Chemtech Drake|Rift Scuttler|Gromp|Krugs|Ancient Krug|Raptors|Crimson Raptor|Murk Wolves|Greater Murk Wolf|Blue Sentinel|Red Brambleback|Nexus|Inhibitor|Turret|Minion|Super Minion|Cannon Minion|Caster Minion|Melee Minion|Blast Cone|Honeyfruit|Scryer's Bloom|Ward");
+const ARC=sp("Jinx|Vi|Caitlyn|Jayce|Viktor|Silco|Ekko|Heimerdinger|Vander|Mel|Powder|Singed|Sevika|Warwick|Ambessa|LeBlanc|Marcus|Isha|Huck|Smeech|Grayson|Cassandra|Benzo|Finn|Renni|Loris|Maddie|Deckard|Babette|Rictus|Scar|Salo|Bolbok|Hoskel|Margot|Mylo|Claggor|Sky");
+const R={
+ dem:"Fiora|Galio|Garen|Jarvan IV|Kayle|Locke|Lucian|Lux|Morgana|Poppy|Quinn|Shyvana|Sona|Sylas|Vayne|Xin Zhao",
+ nox:"Ambessa|Briar|Cassiopeia|Darius|Draven|Katarina|Kled|LeBlanc|Mel|Mordekaiser|Rell|Riven|Samira|Sion|Swain|Talon|Vladimir",
+ ion:"Ahri|Akali|Hwei|Irelia|Ivern|Jhin|Karma|Kayn|Kennen|Lee Sin|Lillia|Master Yi|Rakan|Sett|Shen|Syndra|Varus|Wukong|Xayah|Yasuo|Yone|Zed",
+ frl:"Anivia|Ashe|Braum|Gnar|Gragas|Lissandra|Nunu & Willump|Olaf|Ornn|Sejuani|Trundle|Tryndamere|Udyr|Volibear",
+ voi:"Bel'Veth|Cho'Gath|Kai'Sa|Kassadin|Kha'Zix|Kog'Maw|Malzahar|Rek'Sai|Vel'Koz",
+ shd:"Elise|Gwen|Hecarim|Kalista|Karthus|Maokai|Thresh|Vex|Viego|Yorick",
+ bil:"Fizz|Gangplank|Graves|Illaoi|Miss Fortune|Nautilus|Nilah|Pyke|Tahm Kench|Twisted Fate",
+ zp:"Blitzcrank|Caitlyn|Camille|Dr. Mundo|Ekko|Ezreal|Heimerdinger|Janna|Jayce|Jinx|Orianna|Renata Glasc|Seraphine|Singed|Twitch|Urgot|Vi|Viktor|Warwick|Zac|Zeri"};
+const P=[
+ {q:"Bir <b>Demacia</b> şampiyonu söyle",pool:sp(R.dem),top:sp("Garen|Lux|Jarvan IV|Fiora|Vayne|Xin Zhao|Galio|Sylas|Quinn|Poppy"),gem:"Locke"},
+ {q:"Bir <b>Noxus</b> şampiyonu söyle",pool:sp(R.nox),top:sp("Darius|Draven|Katarina|Swain|LeBlanc|Sion|Talon|Riven|Samira|Vladimir"),gem:"Rell"},
+ {q:"Bir <b>Ionia</b> şampiyonu söyle",pool:sp(R.ion),top:sp("Yasuo|Ahri|Zed|Irelia|Akali|Master Yi|Lee Sin|Yone|Shen|Karma"),gem:"Ivern"},
+ {q:"Bir <b>Freljord</b> şampiyonu söyle",pool:sp(R.frl),top:sp("Ashe|Braum|Sejuani|Tryndamere|Olaf|Anivia|Lissandra|Volibear|Gragas"),gem:"Udyr"},
+ {q:"Bir <b>Void</b> (Hiçlik) şampiyonu söyle",pool:sp(R.voi),top:sp("Kha'Zix|Cho'Gath|Kai'Sa|Vel'Koz|Kassadin|Bel'Veth|Kog'Maw|Malzahar"),gem:"Rek'Sai"},
+ {q:"Bir <b>Shadow Isles</b> şampiyonu söyle",pool:sp(R.shd),top:sp("Thresh|Viego|Hecarim|Karthus|Yorick|Kalista|Elise|Gwen|Vex"),gem:"Maokai"},
+ {q:"Bir <b>Bilgewater</b> şampiyonu söyle",pool:sp(R.bil),top:sp("Gangplank|Miss Fortune|Pyke|Twisted Fate|Graves|Nautilus|Illaoi|Fizz|Tahm Kench"),gem:"Nilah"},
+ {q:"<b>Zaun</b> ya da <b>Piltover</b>'dan bir şampiyon söyle",pool:sp(R.zp),top:sp("Jinx|Vi|Caitlyn|Ekko|Jayce|Viktor|Heimerdinger|Singed|Ezreal|Warwick"),gem:"Renata Glasc"},
+ {q:"Bir <b>Yordle</b> söyle",pool:sp("Corki|Gnar|Heimerdinger|Kennen|Kled|Lulu|Poppy|Rumble|Teemo|Tristana|Veigar|Vex|Yuumi|Ziggs"),top:sp("Teemo|Tristana|Veigar|Lulu|Poppy|Heimerdinger|Gnar|Kennen|Corki|Ziggs"),gem:"Yuumi"},
+ {q:"Bir <b>Darkin</b> söyle",pool:sp("Aatrox|Varus|Kayn|Naafiri|Zaahen"),top:sp("Aatrox|Varus|Kayn|Naafiri"),gem:"Zaahen"},
+ {q:"<b>Nişancı</b> (marksman) olarak oynanan bir şampiyon söyle",pool:sp("Aphelios|Ashe|Caitlyn|Corki|Draven|Ezreal|Jhin|Jinx|Kai'Sa|Kalista|Kog'Maw|Lucian|Miss Fortune|Nilah|Samira|Senna|Sivir|Smolder|Tristana|Twitch|Varus|Vayne|Xayah|Zeri|Yunara|Kindred|Quinn|Graves|Akshan|Kayle"),top:sp("Jinx|Caitlyn|Ezreal|Vayne|Ashe|Kai'Sa|Jhin|Miss Fortune|Lucian|Draven"),gem:"Kindred"},
+ {q:"Adında <b>kesme işareti</b> (') olan bir şampiyon söyle",pool:sp("Bel'Veth|Cho'Gath|Kai'Sa|Kha'Zix|Kog'Maw|Rek'Sai|Vel'Koz|K'Sante"),top:sp("Kai'Sa|Kha'Zix|Cho'Gath|Vel'Koz|Kog'Maw|Bel'Veth|Rek'Sai"),gem:"K'Sante"},
+ {q:"Adı <b>iki kelimeden</b> oluşan bir şampiyon söyle",pool:sp("Aurelion Sol|Dr. Mundo|Jarvan IV|Lee Sin|Master Yi|Miss Fortune|Nunu & Willump|Renata Glasc|Tahm Kench|Twisted Fate|Xin Zhao"),top:sp("Miss Fortune|Master Yi|Lee Sin|Twisted Fate|Aurelion Sol|Jarvan IV|Xin Zhao|Dr. Mundo"),gem:"Renata Glasc"},
+ {q:"Adı <b>K</b> harfiyle başlayan bir şampiyon söyle",pool:CH.filter(c=>c[0]=="K"),top:sp("Katarina|Kayn|Kai'Sa|Karma|Kayle|Kha'Zix|Karthus|Kassadin|Kindred|Kennen"),gem:"Kog'Maw"},
+ {q:"Adı <b>S</b> harfiyle başlayan bir şampiyon söyle",pool:CH.filter(c=>c[0]=="S"),top:sp("Sett|Sylas|Senna|Samira|Shaco|Sona|Soraka|Sion|Swain|Syndra"),gem:"Skarner"},
+ {q:"Adı <b>Z</b> harfiyle başlayan bir şampiyon söyle",pool:CH.filter(c=>c[0]=="Z"),top:sp("Zed|Zoe|Ziggs|Zac|Zyra|Zeri|Zilean"),gem:"Zaahen"},
+ {q:"<b>Form değiştiren</b> ya da dönüşen bir şampiyon söyle",pool:sp("Nidalee|Elise|Jayce|Gnar|Shyvana|Kayn|Udyr|Kled|Swain|Nasus|Renekton|Neeko|Viego|Aatrox|Bel'Veth"),top:sp("Jayce|Nidalee|Elise|Gnar|Shyvana|Kayn|Udyr|Nasus"),gem:"Bel'Veth"},
+ {q:"Yanında bir <b>yoldaş, evcil hayvan ya da çağırdığı yaratık</b> olan bir şampiyon söyle",pool:sp("Annie|Nunu & Willump|Ivern|Kindred|Quinn|Yuumi|Kled|Orianna|Vex|Heimerdinger|Azir|Yorick|Zyra|Malzahar|Illaoi|Shaco|Elise|Lulu|Aphelios|Sejuani|Bard|Ornn"),top:sp("Annie|Nunu & Willump|Kled|Yuumi|Quinn|Ivern|Lulu|Heimerdinger|Orianna|Bard"),gem:"Aphelios"},
+ {q:"Bir <b>eşya</b> (item) söyle — eski ya da yeni",pool:ITEMS,top:sp("Infinity Edge|Trinity Force|Rabadon's Deathcap|Zhonya's Hourglass|Guardian Angel|Blade of the Ruined King|Doran's Blade|Bloodthirster|Thornmail|Black Cleaver|Warmog's Armor|Health Potion|Control Ward"),gem:"Kircheis Shard"},
+ {q:"Bir <b>sihirdar büyüsü</b> (summoner spell) söyle",pool:sp("Flash|Ignite|Teleport|Heal|Barrier|Exhaust|Cleanse|Ghost|Smite|Mark|Clarity|Clairvoyance|Revive|Fortify|Promote|Garrison"),top:sp("Flash|Ignite|Teleport|Heal|Smite|Exhaust|Ghost|Barrier|Cleanse"),gem:"Clairvoyance"},
+ {q:"<b>Summoner's Rift</b>'te bulunan bir canavar, hedef ya da yapı söyle",pool:RIFT,top:sp("Baron Nashor|Dragon|Elder Dragon|Rift Herald|Rift Scuttler|Gromp|Turret|Nexus|Krugs|Raptors|Murk Wolves|Voidgrubs"),gem:"Atakhan"},
+ {q:"Bir <b>rün</b> söyle",pool:RUNES,top:sp("Conqueror|Electrocute|Lethal Tempo|Press the Attack|Arcane Comet|Grasp of the Undying|Fleet Footwork|Dark Harvest|Phase Rush|Summon Aery|Aftershock|First Strike"),gem:"Cosmic Insight"},
+ {q:"Bir <b>kostüm serisi</b> (skin line) söyle",pool:SKINS,top:sp("Star Guardian|PROJECT|K/DA|Arcade|Pool Party|Spirit Blossom|High Noon|Blood Moon|Battle Academia|Dark Star|Prestige|Elderwood"),gem:"Debonair"},
+ {q:"<b>Arcane</b> dizisinden bir karakter söyle",pool:ARC,top:sp("Jinx|Vi|Caitlyn|Jayce|Viktor|Silco|Ekko|Heimerdinger|Vander|Mel|Powder|Singed"),gem:"Huck"},
+ {q:"Bir <b>oyun modu ya da harita</b> söyle",pool:MODES,top:sp("ARAM|Summoner's Rift|URF|Howling Abyss|Arena|Ranked Solo/Duo|One for All|Twisted Treeline|Nexus Blitz|Clash"),gem:"Butcher's Bridge"}];
+
+const AL={mf:"Miss Fortune",tf:"Twisted Fate",j4:"Jarvan IV",jarvan:"Jarvan IV",asol:"Aurelion Sol",lb:"LeBlanc",ww:"Warwick",mundo:"Dr. Mundo",drmundo:"Dr. Mundo",nunu:"Nunu & Willump",willump:"Nunu & Willump",kog:"Kog'Maw",cho:"Cho'Gath",kha:"Kha'Zix",vel:"Vel'Koz",yi:"Master Yi",lee:"Lee Sin",xin:"Xin Zhao",tahm:"Tahm Kench",renata:"Renata Glasc",heimer:"Heimerdinger",timo:"Teemo",yasuo:"Yasuo",donger:"Heimerdinger",cait:"Caitlyn",ez:"Ezreal",voli:"Volibear",trist:"Tristana",fiddle:"Fiddlesticks",gp:"Gangplank",naut:"Nautilus",morde:"Mordekaiser",kass:"Kassadin",cass:"Cassiopeia",malph:"Malphite",sej:"Sejuani",blitz:"Blitzcrank",liss:"Lissandra",panth:"Pantheon",aph:"Aphelios",ori:"Orianna",kat:"Katarina",vlad:"Vladimir",trynd:"Tryndamere",xer:"Xerath",malz:"Malzahar",kaisa:"Kai'Sa",ksante:"K'Sante",
+ ie:"Infinity Edge",dcap:"Rabadon's Deathcap",deathcap:"Rabadon's Deathcap",rabadon:"Rabadon's Deathcap",triforce:"Trinity Force",botrk:"Blade of the Ruined King",bork:"Blade of the Ruined King",ga:"Guardian Angel",zhonya:"Zhonya's Hourglass",ldr:"Lord Dominik's Regards",rfc:"Rapid Firecannon",bt:"Bloodthirster",dd:"Death's Dance",pd:"Phantom Dancer",bc:"Black Cleaver",sunfire:"Sunfire Aegis",steraks:"Sterak's Gage",rylai:"Rylai's Crystal Scepter",liandry:"Liandry's Torment",luden:"Luden's Companion",morello:"Morellonomicon",shojin:"Spear of Shojin",ghostblade:"Youmuu's Ghostblade",youmuu:"Youmuu's Ghostblade",tear:"Tear of the Goddess",pot:"Health Potion",potion:"Health Potion",pink:"Control Ward",pinkward:"Control Ward",ward:"Stealth Ward",bf:"B. F. Sword",bfsword:"B. F. Sword",nlr:"Needlessly Large Rod",dblade:"Doran's Blade",dring:"Doran's Ring",dshield:"Doran's Shield",qss:"Quicksilver Sash",merc:"Mercury's Treads",mercs:"Mercury's Treads",tabi:"Plated Steelcaps",steelcaps:"Plated Steelcaps",zerks:"Berserker's Greaves",sorcs:"Sorcerer's Shoes",lucidity:"Ionian Boots of Lucidity",randuin:"Randuin's Omen",visage:"Spirit Visage",fon:"Force of Nature",mejai:"Mejai's Soulstealer",jaksho:"Jak'Sho, The Protean",hexplate:"Experimental Hexplate",locket:"Locket of the Iron Solari",mikael:"Mikael's Blessing",warmog:"Warmog's Armor",gunblade:"Hextech Gunblade",duskblade:"Duskblade of Draktharr",kraken:"Kraken Slayer",
+ pta:"Press the Attack",comet:"Arcane Comet",aery:"Summon Aery",grasp:"Grasp of the Undying",fleet:"Fleet Footwork",hob:"Hail of Blades",dh:"Dark Harvest",glacial:"Glacial Augment",spellbook:"Unsealed Spellbook",conq:"Conqueror",electro:"Electrocute",lt:"Lethal Tempo",tempo:"Lethal Tempo",alacrity:"Legend: Alacrity",haste:"Legend: Haste",bloodline:"Legend: Bloodline",pom:"Presence of Mind",
+ tp:"Teleport",flesh:"Flash",snowball:"Mark",dash:"Mark",
+ baron:"Baron Nashor",nashor:"Baron Nashor",herald:"Rift Herald",crab:"Rift Scuttler",scuttle:"Rift Scuttler",scuttlecrab:"Rift Scuttler",blue:"Blue Sentinel",bluebuff:"Blue Sentinel",red:"Red Brambleback",redbuff:"Red Brambleback",wolves:"Murk Wolves",wolf:"Murk Wolves",krug:"Krugs",raptor:"Raptors",drake:"Dragon",ejder:"Dragon",elder:"Elder Dragon",grubs:"Voidgrubs",voidgrub:"Voidgrubs",tower:"Turret",kule:"Turret",inhib:"Inhibitor",cannon:"Cannon Minion",
+ kda:"K/DA",sg:"Star Guardian",ba:"Battle Academia",sb:"Spirit Blossom",cafe:"Café Cuties",
+ sr:"Summoner's Rift",rift:"Summoner's Rift",soloq:"Ranked Solo/Duo",solo:"Ranked Solo/Duo",ranked:"Ranked Solo/Duo",flex:"Ranked Flex",ofa:"One for All",tt:"Twisted Treeline",tft:"Teamfight Tactics",coop:"Co-op vs. AI",poroking:"Legend of the Poro King",practice:"Practice Tool"};
+
+const TIERS=[{n:"Yaygın",lp:4,c:"#9aa6b8",s:"⬜"},{n:"Seyrek",lp:9,c:"#3fcf8e",s:"🟩"},{n:"Nadir",lp:15,c:"#4f9bea",s:"🟦"},{n:"Destansı",lp:22,c:"#c07af0",s:"🟪"},{n:"Riftillion'da Bir",lp:30,c:"#f3d27a",s:"🟨"}];
+const RANKS=[["Iron",0,"#7d736e"],["Bronze",20,"#b0704a"],["Silver",40,"#aebfcc"],["Gold",60,"#e0b452"],["Platinum",80,"#3fbdb2"],["Emerald",100,"#2fc275"],["Diamond",120,"#7290f5"],["Master",145,"#b062e6"],["Grandmaster",170,"#ec5048"],["Challenger",190,"#f6dc8c"]];
+const MAX=210,SECS=20;
+
+const norm=s=>s.replace(/[ıİ]/g,"i").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+const ALN={};for(const k in AL)ALN[norm(k)]=AL[k];
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1)):j}return d[a.length][b.length]}
+function match(inp,p){
+  const k=norm(inp);if(k.length<2)return null;
+  const m=p.m||(p.m=new Map(p.pool.map(n=>[norm(n),n])));
+  if(m.has(k))return m.get(k);
+  const a=ALN[k];if(a&&m.has(norm(a)))return a;
+  for(const v of[k+"s",k.replace(/s$/,"")])if(m.has(v))return m.get(v);
+  if(k.length>=4){const pre=[...m.keys()].filter(x=>x.startsWith(k));if(pre.length==1)return m.get(pre[0])}
+  const t=k.length>=9?2:k.length>=5?1:0;if(!t)return null;
+  let best=null,bd=9;for(const[x,n]of m){const dd=lev(k,x);if(dd<bd){bd=dd;best=n}}
+  return bd<=t?best:null}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function weights(p){if(p.w)return p.w;const w=new Map();let sum=0;
+  for(const n of p.pool){const i=p.top.indexOf(n);const v=i>=0?120/Math.pow(i+1,1.1):n==p.gem?.35:1+(hash(n)%8)*.6;w.set(n,v);sum+=v}
+  return p.w={w,sum}}
+function score(p,n){const{w,sum}=weights(p);const pct=w.get(n)/sum*100;
+  const t=n==p.gem?4:pct>=20?0:pct>=8?1:pct>=3?2:3;return{pct,t,lp:TIERS[t].lp}}
+const rankOf=lp=>{let r=RANKS[0];for(const x of RANKS)if(lp>=x[1])r=x;return r};
+
+/* storage (optional) */
+const st={get(k,d){try{const v=localStorage.getItem("rft_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("rft_"+k,JSON.stringify(v))}catch(e){}}};
+const dkey=(o=0)=>{const n=new Date();const d=new Date(n.getFullYear(),n.getMonth(),n.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(r){const a=P.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
+
+/* ladder */
+$("#steps").innerHTML='<div class="trk"><i id="trk"></i></div>'+RANKS.map(r=>`<li><div class="gem" style="--c:${r[2]}"></div><b>${r[0]}</b><span>${r[1]} LP</span></li>`).join("");
+function ladder(lp){const r=rankOf(lp);$("#trk").style.setProperty("--p",Math.min(100,lp/MAX*100));
+  [...$("#steps").querySelectorAll("li")].forEach((li,i)=>{li.classList.toggle("on",RANKS[i]==r);li.classList.toggle("dim",lp<RANKS[i][1])});
+  $("#ladT").textContent="Rank: "+r[0]}
+$("#tierKey").innerHTML=TIERS.map(t=>`<span style="color:${t.c}">${t.n} · ${t.lp} LP</span>`).join("");
+
+function showStats(){const s=st.get("stats",{played:0,best:0,streak:0});
+  $("#stats").innerHTML=`<div><b>${s.played}</b>oynanan</div><div><b>${s.best}</b>en iyi LP</div><div><b>${s.streak}</b>günlük seri</div>`}
+const screen=id=>{for(const s of["home","play","end"])$("#"+s).hidden=s!=id};
+
+let G=null,timer=null;
+function start(mode){
+  if(mode=="daily"){const done=st.get("d_"+dkey(),null);if(done){G=done;finish(true);return}}
+  const ids=mode=="daily"?pick(rng(hash(dkey()))):pick(Math.random);
+  G={mode,date:dkey(),ids,i:0,lp:0,res:[]};screen("play");ladder(0);ask()}
+function ask(){
+  const p=P[G.ids[G.i]];G.open=true;
+  $("#pNum").textContent=`Soru ${G.i+1} / 7`+(G.mode=="daily"?" · Günlük":" · Sınırsız");
+  $("#pLp").textContent=G.lp;$("#pQ").innerHTML=p.q;$("#rev").innerHTML="";$("#msg").textContent="";
+  const inp=$("#inp");inp.value="";inp.disabled=false;$("#bGo").disabled=false;inp.focus();
+  const end=Date.now()+SECS*1000;clearInterval(timer);
+  timer=setInterval(()=>{const left=Math.max(0,end-Date.now());$("#barI").style.transform=`scaleX(${left/SECS/1000})`;
+    $("#bar").classList.toggle("low",left<5000);if(!left)answer(null)},100)}
+function answer(name){
+  if(!G||!G.open)return;G.open=false;clearInterval(timer);
+  const p=P[G.ids[G.i]];const r=name?score(p,name):{pct:0,t:-1,lp:0};
+  G.lp+=r.lp;G.res.push({q:G.ids[G.i],a:name,t:r.t,lp:r.lp,pct:r.pct});
+  $("#inp").disabled=true;$("#bGo").disabled=true;$("#pLp").textContent=G.lp;ladder(G.lp);
+  const box=document.createElement("div");box.className="rev";
+  const tier=r.t>=0?TIERS[r.t]:null;
+  box.innerHTML=`<div class="ans"></div><div class="tier"></div><p class="pp"></p><p>En popüler cevap: <b>${p.top[0]}</b> · Riftillion'da Bir: <b>${p.gem}</b></p><div class="row" style="margin-top:12px"><button class="btn pri" id="bNext">${G.i<6?"Sonraki soru":"Sonucu gör"}</button></div>`;
+  box.querySelector(".ans").textContent=name||"Süre doldu";
+  const tl=box.querySelector(".tier");tl.textContent=tier?`${tier.n} · +${r.lp} LP`:"+0 LP";tl.style.color=tier?tier.c:"var(--bad)";
+  box.querySelector(".pp").textContent=name?`Tahmini oyuncu oranı: %${r.pct.toLocaleString("tr-TR",{maximumFractionDigits:1})}`:"Bu sorudan puan alamadın.";
+  $("#rev").appendChild(box);$("#bNext").onclick=next;$("#bNext").focus()}
+function next(){if(++G.i<7)ask();else finish(false)}
+function finish(replay){
+  clearInterval(timer);screen("end");ladder(G.lp);const r=rankOf(G.lp);
+  if(!replay){
+    const s=st.get("stats",{played:0,best:0,streak:0,last:""});s.played++;s.best=Math.max(s.best,G.lp);
+    if(G.mode=="daily"){s.streak=s.last==dkey(-1)?s.streak+1:s.last==dkey()?s.streak:1;s.last=dkey();st.set("d_"+dkey(),G)}
+    st.set("stats",s);showStats()}
+  $("#eTitle").textContent=G.mode=="daily"?(replay?"Bugünün maçını zaten oynadın":"Günlük maç bitti"):"Sınırsız set bitti";
+  $("#eGem").style.setProperty("--c",r[2]);$("#eRank").textContent=r[0];$("#eRank").style.color=r[2];
+  $("#eLp").textContent=`${G.lp} / ${MAX} LP`+(G.mode=="daily"?" · yarın yeni set gelir":"");
+  const tb=$("#eRows");tb.innerHTML="";
+  for(const x of G.res){const tr=document.createElement("tr");const t=x.t>=0?TIERS[x.t]:null;
+    tr.innerHTML=`<td>${P[x.q].q}</td><td><span class="a"></span><small></small></td><td></td>`;
+    tr.querySelector(".a").textContent=x.a||"Süre doldu";
+    tr.querySelector("small").textContent=t?`${t.n} · %${x.pct.toLocaleString("tr-TR",{maximumFractionDigits:1})}`:"";
+    const l=tr.lastElementChild;l.textContent="+"+x.lp;l.style.color=t?t.c:"var(--bad)";tb.appendChild(tr)}
+  $("#shareBox").innerHTML=""}
+function shareText(){return`Riftillion ${G.mode=="daily"?G.date:"Sınırsız"} — ${rankOf(G.lp)[0]} (${G.lp} LP)\n`+G.res.map(x=>x.t>=0?TIERS[x.t].s:"⬛").join("")}
+
+$("#form").addEventListener("submit",e=>{e.preventDefault();if(!G||!G.open)return;
+  const v=$("#inp").value.trim();if(!v)return;const n=match(v,P[G.ids[G.i]]);
+  if(n)answer(n);else{const f=$("#form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#msg").textContent="Bu soru için geçerli bir cevap değil, tekrar dene.";$("#inp").select()}});
+$("#bDaily").onclick=()=>start("daily");$("#bUnl").onclick=()=>start("unl");$("#bAgain").onclick=()=>start("unl");
+$("#bHome").onclick=()=>{screen("home");ladder(0)};
+$("#bShare").onclick=async()=>{const t=shareText();
+  try{await navigator.clipboard.writeText(t);$("#bShare").textContent="Kopyalandı"}
+  catch(e){$("#shareBox").innerHTML='<textarea class="share" readonly></textarea>';const ta=$("#shareBox textarea");ta.value=t;ta.select()}
+  setTimeout(()=>$("#bShare").textContent="Sonucu kopyala",1800)};
+
+showStats();ladder(0);screen("home");
+}
+</script>
+</body></html>

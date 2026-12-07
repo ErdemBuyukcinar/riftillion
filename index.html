@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riftillion</title>
-<meta name="claude:search" content="Riftillion is a daily League of Legends trivia game in the style of Krillion and Minellion. Each round has seven prompts about champions, regions, items, runes, skins and the Rift; you type an answer before the timer ends, and rarer answers earn more LP. Your LP climbs a ranked ladder from Iron to Challenger, drawn in deep blue and gold like a game client.">
+<meta name="claude:search" content="Riftillion is a daily League of Legends trivia game in the style of Krillion and Minellion. Each round has seven prompts about champions, regions, items, runes, skins and the Rift; you type an answer before the timer ends, and rarer answers earn more LP. Your LP climbs a ranked ladder from Iron to Challenger, drawn in deep blue and gold like a game client. A multiplayer Bomb Party mode lets 2 to 16 friends join a room by code and pass a bomb, naming answers before it explodes, like a hot potato word game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a game client at night — confident, gold-trimmed, a little ceremonial
@@ -52,7 +52,7 @@ h2{font:700 clamp(24px,3.4vw,34px)/1.12 Cinzel,serif;margin:0 0 12px;color:var(-
   <div class="scr" id="home">
     <h2>Yedi soru. Yirmi saniye. Herkesin aklına gelmeyeni bul.</h2>
     <p class="lead">Her soruda bir şampiyon, eşya, rün ya da başka bir League of Legends şeyi yaz. Ne kadar az oyuncu aynı cevabı verirse o kadar çok LP kazanırsın. Iron'dan başla, Challenger'a tırman.</p>
-    <div class="row"><button class="btn pri" id="bDaily">Bugünün maçı</button><button class="btn" id="bUnl">Sınırsız mod</button></div>
+    <div class="row"><button class="btn pri" id="bDaily">Bugünün maçı</button><button class="btn" id="bUnl">Sınırsız mod</button><button class="btn" id="bParty">Bomba Partisi · online</button></div>
     <div class="how">
       <div><b><span id="nQ">500+</span> soruluk havuz</b>Her set bu havuzdan 7 soru seçer. Günlük set herkes için aynıdır; sınırsız modda gördüğün sorular tekrar gelmez.</div>
       <div><b>20 saniye</b>Süre dolarsa o sorudan 0 LP alırsın. Geçersiz cevapta tekrar deneyebilirsin.</div>
@@ -110,6 +110,93 @@ textarea.share{width:100%;min-height:120px;margin-top:10px;background:#06101f;co
     <table class="res stack"><thead><tr><th>Soru</th><th>Cevap</th><th>LP</th></tr></thead><tbody id="eRows"></tbody></table>
     <div class="row"><button class="btn pri" id="bShare">Sonucu kopyala</button><button class="btn" id="bAgain">Sınırsız: yeni set</button><button class="btn" id="bHome">Ana ekran</button></div>
     <div id="shareBox"></div>
+  </div>
+
+<style>
+.wrap.solo{grid-template-columns:minmax(0,1fr)}.wrap.solo .lad{display:none}
+.fld{display:grid;gap:6px;margin:0 0 14px;max-width:420px;font-size:15px;color:var(--mute)}
+.fld input,.code-in{min-height:48px;font:500 17px Barlow,sans-serif;padding:8px 12px;border-radius:3px;border:1px solid var(--line);background:#06101f;color:var(--ink)}
+.code-in{width:150px;text-transform:uppercase;letter-spacing:.15em}
+.rules{columns:2 260px;gap:22px;margin:0 0 18px;padding-left:18px;color:var(--mute);font-size:15px}
+.rules li{margin:0 0 6px;break-inside:avoid}
+.codebox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
+.codebox b{font:800 34px/1 Cinzel,serif;letter-spacing:.12em;color:var(--hex)}
+.plist{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.plist li{border:1px solid var(--line);border-radius:4px;padding:9px 12px;background:#0a1830}
+.plist li small{color:var(--gold);margin-left:6px}
+select{min-height:44px;font:16px Barlow,sans-serif;background:#06101f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:6px 10px}
+.pq{font:600 clamp(20px,2.8vw,27px)/1.2 Cinzel,serif;margin:0 0 6px;text-align:center;text-wrap:balance}
+.pq b{color:var(--hex)}
+.pmeta{text-align:center;color:var(--mute);font-size:14px;margin:0 0 4px}
+.ring{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto}
+.ring::before{content:"";position:absolute;inset:13%;border-radius:50%;border:1px dashed #c8aa6e44}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(78px,20%,116px);text-align:center;padding:6px 4px;border-radius:6px;border:1px solid var(--line);background:#0a1830;transition:box-shadow .2s,border-color .2s}
+.seat .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .hp{color:#ff6b7d;font-size:14px;letter-spacing:1px;min-height:18px}
+.seat .xb{height:4px;background:#06101f;border-radius:4px;overflow:hidden;margin-top:3px}
+.seat .xb i{display:block;height:100%;background:var(--hex)}
+.seat.me{border-color:var(--gold)}
+.seat.hold{border-color:var(--hex);box-shadow:0 0 0 2px var(--hex),0 0 22px #0ac8b966}
+.seat.dead{opacity:.35}
+.seat.hit{animation:hit .6s}
+@keyframes hit{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44%;text-align:center}
+.bomb{width:52%;margin:0 auto;display:block;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.arrow{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.arrow i{position:absolute;left:0;top:-7px;width:0;height:0;border-left:16px solid var(--hex);border-top:7px solid transparent;border-bottom:7px solid transparent;transform:translateX(min(17vw,92px))}
+.tw{font-weight:700;font-size:clamp(14px,2.2vw,18px);min-height:26px;color:var(--gold2);overflow-wrap:anywhere}
+.tw small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.ring.boom::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffd27a 0,#ff6a3d55 30%,transparent 60%);animation:fl .7s forwards}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.feed{text-align:center;min-height:24px;font-size:15px;color:var(--mute);margin:4px 0}
+.feed b{color:var(--ink)}
+.used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0;font-size:13px}
+.used span{border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute)}
+.win{text-align:center;padding:10px 0}
+.win b{font:800 clamp(26px,4vw,38px)/1.1 Cinzel,serif;color:var(--gold2);display:block;margin:6px 0 12px}
+</style>
+  <div class="scr" id="party" hidden>
+    <div id="pLobby">
+      <h2>Bomba Partisi</h2>
+      <ul class="rules">
+        <li>2–16 kişi bir halkada durur, bomba elden ele dolaşır.</li>
+        <li>Bomba sana geldiğinde soruya uyan bir şey yaz. Doğru cevap bombayı sıradakine geçirir.</li>
+        <li>Aynı soru için aynı cevap ikinci kez verilemez.</li>
+        <li>Fitil gizlidir. Bomba kimin elindeyken patlarsa o bir can kaybeder ve yeni soru gelir.</li>
+        <li>Nadir cevaplar XP barını doldurur. Bar dolunca +1 can kazanırsın.</li>
+        <li>Canı biten elenir. Son kalan kazanır.</li>
+      </ul>
+      <label class="fld">Adın<input id="pName" maxlength="16" autocomplete="nickname" placeholder="Sihirdar adın"></label>
+      <div class="row" style="margin-bottom:12px"><button class="btn pri" id="pHost">Oda kur</button><span style="color:var(--mute)">ya da</span><input class="code-in" id="pCode" maxlength="5" placeholder="KOD" aria-label="Oda kodu"><button class="btn" id="pJoin">Odaya katıl</button></div>
+      <p class="msg" id="pMsg" role="status"></p>
+      <button class="btn" id="pBack">Ana ekran</button>
+    </div>
+    <div id="pRoom" hidden>
+      <h2>Oda</h2>
+      <div class="codebox"><span>Oda kodu</span><b id="rCode"></b><button class="btn" id="rLink">Davet linkini kopyala</button></div>
+      <ul class="plist" id="rList"></ul>
+      <div class="row" id="rHostCtl"><label style="color:var(--mute)">Başlangıç canı <select id="rHearts"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button class="btn pri" id="rStart">Oyunu başlat</button></div>
+      <p class="msg" id="rMsg" role="status"></p>
+      <button class="btn" id="rLeave">Odadan çık</button>
+    </div>
+    <div id="pGame" hidden>
+      <p class="pmeta" id="gMeta"></p>
+      <p class="pq" id="gQ"></p>
+      <div class="ring" id="ring">
+        <div class="arrow" id="arrow"><i></i></div>
+        <div class="core">
+          <svg class="bomb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#3b4b66"/><stop offset=".55" stop-color="#141c2c"/><stop offset="1" stop-color="#05080f"/></radialGradient></defs><path d="M62 22 q10 -14 22 -8" fill="none" stroke="#c8aa6e" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="13" r="6" fill="#ffd27a"/><circle cx="86" cy="13" r="3" fill="#fff"/><rect x="50" y="20" width="16" height="12" rx="3" fill="#c8aa6e" transform="rotate(30 58 26)"/><circle cx="46" cy="56" r="34" fill="url(#bg)" stroke="#0ac8b9" stroke-width="3"/><path d="M28 48 a20 20 0 0 1 14 -14" fill="none" stroke="#ffffff55" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="58" r="9" fill="none" stroke="#0ac8b9" stroke-width="3"/></svg>
+          <div class="tw" id="gType"></div>
+        </div>
+      </div>
+      <p class="feed" id="gFeed"></p>
+      <form class="in" id="gForm" autocomplete="off"><input id="gInp" aria-label="Cevabın" placeholder="Sıranı bekle…" spellcheck="false" disabled><button class="btn pri" id="gGo" disabled>Gönder</button></form>
+      <div class="msg" id="gMsg" role="status"></div>
+      <div class="used" id="gUsed"></div>
+      <div class="win" id="gWin" hidden></div>
+      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="gLeave">Odadan çık</button></div>
+    </div>
   </div>
 </section>
 
@@ -261,7 +348,7 @@ $("#tierKey").innerHTML=TIERS.map(t=>`<span style="color:${t.c}">${t.n} · ${t.l
 
 function showStats(){const s=st.get("stats",{played:0,best:0,streak:0});
   $("#stats").innerHTML=`<div><b>${s.played}</b>oynanan</div><div><b>${s.best}</b>en iyi LP</div><div><b>${s.streak}</b>günlük seri</div>`}
-const screen=id=>{for(const s of["home","play","end"])$("#"+s).hidden=s!=id};
+const screen=id=>{for(const s of["home","play","end","party"])$("#"+s).hidden=s!=id;document.querySelector(".wrap").classList.toggle("solo",id=="party")};
 
 let G=null,timer=null;
 function start(mode){
@@ -318,6 +405,158 @@ $("#bShare").onclick=async()=>{const t=shareText();
   setTimeout(()=>$("#bShare").textContent="Sonucu kopyala",1800)};
 
 $("#nQ").textContent=P.length;showStats();ladder(0);screen("home");
+window.RFT={P,match,score,TIERS,lbl,screen,st,ladder,showHome:()=>{screen("home");ladder(0)}};
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+const R=window.RFT, $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PP=R.P.map((_,i)=>i).filter(i=>R.P[i].pool.length>=12);
+const XP=[1,2,3,4,6],XPMAX=10,MAXH=5,PREFIX="riftillion-",ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+let peer=null,hostConn=null,conns=new Map(),isHost=false,myId=null,S=null,fuse=null,code="",lastEv=-1,lastHolder=null;
+
+/* ---------- views ---------- */
+const view=v=>{for(const id of["pLobby","pRoom","pGame"])$("#"+id).hidden=id!=v};
+function openParty(prefill){R.screen("party");if(!peer)view("pLobby");if(prefill)$("#pCode").value=prefill;
+  $("#pName").value=$("#pName").value||R.st.get("name","");setTimeout(()=>($("#pName").value?$("#pCode").value?$("#pJoin"):$("#pHost"):$("#pName")).focus(),50)}
+const lmsg=(t,el="#pMsg")=>{$(el).textContent=t};
+function myName(){const n=$("#pName").value.trim().slice(0,16);if(!n){lmsg("Önce adını yaz.");$("#pName").focus();return null}R.st.set("name",n);return n}
+
+/* ---------- host engine ---------- */
+const pl=id=>S.players.find(p=>p.id==id);
+function uniq(n){let x=n,i=2;while(S.players.some(p=>p.name==x))x=n+" "+i++;return x}
+function nextAlive(id){const a=S.players,k=a.findIndex(p=>p.id==id);for(let j=1;j<=a.length;j++){const p=a[(k+j)%a.length];if(p.alive)return p.id}return id}
+function addPlayer(id,name){
+  if(pl(id))return null;if(S.players.length>=16)return"Oda dolu (en fazla 16 kişi).";
+  const live=S.phase=="lobby";S.players.push({id,name:uniq(String(name||"Oyuncu").slice(0,16)),h:0,xp:0,alive:live,spec:!live});S.ev++;return null}
+function removePlayer(id){
+  const p=pl(id);if(!p)return;
+  if(S.phase=="lobby"||p.spec)S.players=S.players.filter(x=>x!==p);
+  else{p.alive=false;p.h=0;p.left=true;if(S.holder==id&&S.phase=="play")S.holder=nextAlive(id);checkWin()}
+  S.ev++}
+function checkWin(){const alive=S.players.filter(x=>x.alive);if(S.phase!="over"&&S.phase!="lobby"&&alive.length<=1){clearTimeout(fuse);S.phase="over";S.winner=alive[0]?alive[0].id:null;return true}return false}
+function startGame(){
+  S.players=S.players.filter(p=>!p.left);
+  for(const p of S.players){p.h=S.hearts;p.xp=0;p.alive=true;p.spec=false}
+  S.winner=null;S.last=null;S.holder=S.players[Math.floor(Math.random()*S.players.length)].id;newRound()}
+function newRound(){
+  let i,guard=0;do{i=PP[Math.floor(Math.random()*PP.length)]}while(S.recent.includes(i)&&guard++<50);
+  S.recent=[...S.recent,i].slice(-60);S.pi=i;S.used=[];S.phase="play";S.ev++;
+  clearTimeout(fuse);fuse=setTimeout(explode,12000+Math.random()*20000)}
+function answer(id,v){
+  if(S.phase!="play"||S.holder!=id)return"Sıra sende değil.";
+  const q=R.P[S.pi],n=R.match(String(v).slice(0,60),q);
+  if(!n)return"Bu soru için geçerli bir cevap değil.";
+  if(S.used.includes(n))return"Bu cevap zaten verildi: "+R.lbl(n);
+  S.used.push(n);const sc=R.score(q,n),p=pl(id);let bonus=false;
+  p.xp+=XP[sc.t];if(p.xp>=XPMAX){p.xp-=XPMAX;if(p.h<MAXH){p.h++;bonus=true}}
+  S.last={k:"ans",who:id,a:n,t:sc.t,bonus};S.holder=nextAlive(id);S.ev++;return null}
+function explode(){
+  if(S.phase!="play")return;const p=pl(S.holder);if(!p)return;
+  p.h=Math.max(0,p.h-1);if(!p.h)p.alive=false;
+  S.last={k:"boom",who:p.id,dead:!p.alive,q:S.pi};S.phase="boom";S.ev++;
+  if(!checkWin()){S.holder=p.alive?p.id:nextAlive(p.id);setTimeout(()=>{if(S&&S.phase=="boom"){newRound();push()}},2600)}
+  push()}
+function push(){const m={t:"state",s:S};for(const c of conns.values())try{c.send(m)}catch(e){}render()}
+function toClient(id,m){const c=conns.get(id);if(c)try{c.send(m)}catch(e){}}
+function hostHandle(id,m){
+  if(!m||typeof m!="object"||!S)return;
+  if(m.t=="join"){const err=addPlayer(id,m.name);if(err){toClient(id,{t:"deny",r:err});return}push()}
+  else if(m.t=="type"){if(S.holder==id&&S.phase=="play")relayType(id,String(m.v||"").slice(0,40))}
+  else if(m.t=="ans"){const err=answer(id,m.v);if(err)toClient(id,{t:"bad",r:err});else push()}}
+function relayType(id,v){const m={t:"type",who:id,v};for(const c of conns.values())try{c.send(m)}catch(e){}showType(id,v)}
+
+/* ---------- networking ---------- */
+function gen(){let s="";for(let i=0;i<5;i++)s+=ABC[Math.floor(Math.random()*ABC.length)];return s}
+function noNet(){if(typeof Peer=="undefined"){lmsg("Online bağlantı kütüphanesi yüklenemedi. Bomba Partisi, sitenin kendi adresinde (ör. Vercel) açıldığında çalışır.");return true}return false}
+function host(){
+  const name=myName();if(!name||noNet())return;leave(true);
+  isHost=true;myId="host";code=gen();lmsg("Oda kuruluyor…");
+  peer=new Peer(PREFIX+code,{debug:0});
+  peer.on("open",()=>{S={phase:"lobby",players:[],hearts:3,holder:null,pi:-1,used:[],last:null,winner:null,ev:0,recent:[]};addPlayer("host",name);lmsg("");push()});
+  peer.on("connection",c=>{c.on("open",()=>conns.set(c.peer,c));c.on("data",d=>hostHandle(c.peer,d));
+    c.on("close",()=>{conns.delete(c.peer);if(S){removePlayer(c.peer);push()}});c.on("error",()=>{})});
+  peer.on("error",e=>{if(e.type=="unavailable-id"){peer.destroy();peer=null;host()}else lmsg("Bağlantı hatası: "+(e.type||"bilinmiyor")+". Sayfayı yenileyip tekrar dene.")});
+  peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}})}
+function join(){
+  const name=myName();if(!name||noNet())return;
+  const c=$("#pCode").value.trim().toUpperCase();if(c.length!=5){lmsg("5 harfli oda kodunu yaz.");return}
+  leave(true);isHost=false;code=c;lmsg("Odaya bağlanılıyor…");
+  peer=new Peer({debug:0});
+  const to=setTimeout(()=>{if(!S)lmsg("Odaya bağlanılamadı. Kodu kontrol et; oda sahibinin sayfası açık olmalı.")},12000);
+  peer.on("open",id=>{myId=id;hostConn=peer.connect(PREFIX+code,{reliable:true,serialization:"json"});
+    hostConn.on("open",()=>hostConn.send({t:"join",name}));
+    hostConn.on("data",d=>{if(!d||typeof d!="object")return;
+      if(d.t=="state"){clearTimeout(to);S=d.s;render()}
+      else if(d.t=="type")showType(d.who,String(d.v||""));
+      else if(d.t=="bad")bad(d.r);
+      else if(d.t=="deny"){clearTimeout(to);lmsg(d.r);leave(true);view("pLobby")}});
+    hostConn.on("close",()=>{if(peer){leave(true);view("pLobby");lmsg("Oda kapandı ya da bağlantı koptu.")}})});
+  peer.on("error",e=>{clearTimeout(to);lmsg(e.type=="peer-unavailable"?"Bu kodla açık bir oda bulunamadı.":"Bağlantı hatası: "+(e.type||"bilinmiyor"));if(!S){leave(true)}})}
+function leave(quiet){clearTimeout(fuse);try{hostConn&&hostConn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}
+  peer=null;hostConn=null;conns=new Map();S=null;lastEv=-1;lastHolder=null;if(!quiet)view("pLobby")}
+function send(m){if(isHost)hostHandle("host",m);else if(hostConn&&hostConn.open)hostConn.send(m)}
+
+/* ---------- render ---------- */
+function render(){
+  if(!S)return;
+  if(S.phase=="lobby"){view("pRoom");$("#rCode").textContent=code;
+    $("#rList").innerHTML=S.players.map(p=>`<li>${esc(p.name)}${p.id=="host"?"<small>oda sahibi</small>":""}${p.id==myId?"<small>sen</small>":""}</li>`).join("");
+    $("#rHostCtl").hidden=!isHost;$("#rStart").disabled=S.players.length<2;
+    lmsg(isHost?(S.players.length<2?"Başlamak için en az 2 oyuncu gerekiyor. Kodu arkadaşlarına gönder.":""):"Oda sahibinin oyunu başlatması bekleniyor…","#rMsg");lastEv=S.ev;return}
+  view("pGame");
+  const me=S.players.find(p=>p.id==myId),q=R.P[S.pi];
+  $("#gQ").innerHTML=q?q.q:"";
+  const alive=S.players.filter(p=>p.alive).length;
+  $("#gMeta").textContent=`${alive} oyuncu ayakta · bu soruya ${S.used.length} cevap verildi`+(me&&me.spec?" · izleyicisin, sonraki oyuna katılacaksın":"");
+  const n=S.players.length,ring=$("#ring");
+  ring.querySelectorAll(".seat").forEach(e=>e.remove());
+  S.players.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,d=document.createElement("div");
+    d.className="seat"+(p.id==S.holder&&S.phase!="over"?" hold":"")+(p.alive?"":" dead")+(p.id==myId?" me":"");
+    d.style.left=(50+41*Math.cos(a))+"%";d.style.top=(50+41*Math.sin(a))+"%";d.dataset.id=p.id;
+    d.innerHTML=`<div class="nm"></div><div class="hp">${p.alive?"♥".repeat(p.h):(p.left?"ayrıldı":p.spec?"izliyor":"elendi")}</div><div class="xb"><i style="width:${p.alive?p.xp/XPMAX*100:0}%"></i></div>`;
+    d.querySelector(".nm").textContent=p.name;ring.appendChild(d)});
+  const hi=S.players.findIndex(p=>p.id==S.holder);
+  $("#arrow").style.transform=`rotate(${(-90+hi*360/n)}deg)`;$("#arrow").hidden=S.phase=="over";
+  if(S.holder!=lastHolder){showType(S.holder,"");lastHolder=S.holder}
+  const fresh=S.ev!=lastEv;lastEv=S.ev;const L=S.last,who=L&&S.players.find(p=>p.id==L.who);
+  const feed=$("#gFeed");
+  if(L&&L.k=="ans"&&who){const t=R.TIERS[L.t];feed.innerHTML=`<b></b> → <span class="a"></span> <span style="color:${t.c}">${t.n}</span>${L.bonus?' · <b style="color:#ff6b7d">+1 can!</b>':""}`;feed.querySelector("b").textContent=who.name;feed.querySelector(".a").textContent=R.lbl(L.a)}
+  else if(L&&L.k=="boom"&&who){feed.innerHTML=`Bomba <b></b> elindeyken patladı!${L.dead?" Elendi.":" −1 can."}`;feed.querySelector("b").textContent=who.name;
+    if(fresh){ring.classList.remove("boom");void ring.offsetWidth;ring.classList.add("boom");const s=[...ring.querySelectorAll(".seat")].find(e=>e.dataset.id==L.who);if(s)s.classList.add("hit")}}
+  else feed.textContent="";
+  $("#gUsed").innerHTML="";for(const u of S.used.slice(-14)){const s=document.createElement("span");s.textContent=R.lbl(u);$("#gUsed").appendChild(s)}
+  const mine=S.phase=="play"&&S.holder==myId,inp=$("#gInp");
+  if(inp.disabled==mine){inp.disabled=!mine;$("#gGo").disabled=!mine;if(mine){inp.value="";inp.focus();$("#gMsg").textContent=""}}
+  inp.placeholder=mine?"Sıra sende! Yaz ve Enter'a bas":S.phase=="boom"?"Yeni soru geliyor…":"Sıranı bekle…";
+  const w=$("#gWin");w.hidden=S.phase!="over";
+  if(S.phase=="over"){const wp=S.players.find(p=>p.id==S.winner);
+    w.innerHTML=`<span style="color:var(--mute)">Kazanan</span><b></b>${isHost?'<button class="btn pri" id="gAgain">Odaya dön ve tekrar oyna</button>':'<span style="color:var(--mute)">Oda sahibi yeni oyunu başlatabilir.</span>'}`;
+    w.querySelector("b").textContent=wp?wp.name:"Kimse";
+    if(isHost)$("#gAgain").onclick=()=>{S.phase="lobby";S.players=S.players.filter(p=>!p.left);S.players.forEach(p=>{p.spec=false;p.alive=true});S.ev++;push()}}}
+function showType(id,v){const p=S&&S.players.find(x=>x.id==id);const el=$("#gType");
+  if(!p||!S||S.phase=="over"){el.textContent="";return}
+  el.innerHTML="<small></small><span></span>";el.querySelector("small").textContent=(id==myId?"Sıra sende":p.name+" yazıyor");el.querySelector("span").textContent=v}
+function bad(r){$("#gMsg").textContent=r;const f=$("#gForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#gInp").select()}
+
+/* ---------- events ---------- */
+let tt=0;
+$("#gInp").addEventListener("input",e=>{const v=e.target.value;showType(myId,v);clearTimeout(tt);tt=setTimeout(()=>send({t:"type",v}),80)});
+$("#gForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#gInp").value.trim();if(!v||!S||S.holder!=myId)return;
+  if(isHost){const err=answer("host",v);if(err)bad(err);else push()}else send({t:"ans",v})});
+$("#bParty").onclick=()=>openParty();
+$("#pHost").onclick=host;$("#pJoin").onclick=join;
+$("#pCode").addEventListener("keydown",e=>{if(e.key=="Enter")join()});
+$("#pBack").onclick=()=>{leave(true);R.showHome()};
+$("#rLeave").onclick=$("#gLeave").onclick=()=>{leave();lmsg("")};
+$("#rStart").onclick=()=>{if(!isHost||S.players.length<2)return;S.hearts=+$("#rHearts").value;startGame();push()};
+$("#rLink").onclick=async()=>{const u=location.origin+location.pathname+"#oda-"+code;
+  try{await navigator.clipboard.writeText(u);$("#rLink").textContent="Kopyalandı"}catch(e){lmsg("Davet linki: "+u,"#rMsg")}setTimeout(()=>$("#rLink").textContent="Davet linkini kopyala",1800)};
+window.addEventListener("beforeunload",()=>{try{peer&&peer.destroy()}catch(e){}});
+const m=/^#oda-([A-Z0-9]{5})$/i.exec(location.hash);if(m)openParty(m[1].toUpperCase());
+window.RFTP={get S(){return S},answer,explode,startGame,addPlayer,removePlayer,host,join,leave,get myId(){return myId}};
 }
 </script>
 </body></html>

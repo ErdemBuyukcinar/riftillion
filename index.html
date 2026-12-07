@@ -37,10 +37,27 @@ button{font:inherit;cursor:pointer}
 .stats div{display:flex;align-items:baseline;gap:6px;padding:5px 10px;border:1px solid var(--gln);background:#0a142899;font-size:13px;color:var(--mute)}
 .stats b{color:var(--hi);font:700 17px "Barlow Condensed",sans-serif}
 @media(max-width:520px){.stats span{display:none}}
+.rt{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.bar-in{flex-wrap:nowrap;gap:8px}.logo{gap:7px}.logo svg{width:28px;height:28px}.logo b{font-size:19px;letter-spacing:.03em}.stats{gap:4px}.stats div{padding:5px 7px}.rt{gap:5px}.sbtn{width:36px}}
+@media(max-width:350px){.stats{display:none}}
+.snd{position:relative}
+.sbtn{width:40px;height:34px;display:grid;place-items:center;color:var(--gold);background:#0a142899;border:1px solid var(--gln)}
+.sbtn:hover,.sbtn[aria-expanded=true]{color:var(--hi);border-color:var(--gold)}
+.sbtn svg{width:20px;height:20px}
+.spop{position:absolute;right:0;top:calc(100% + 10px);width:250px;padding:14px 16px 16px;z-index:20}
+.spop[hidden]{display:none}
+.spop .klabel{margin:0 0 6px;display:block}
+.srow{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.srow input{flex:1;accent-color:var(--teal);height:28px}
+.srow b{font:700 16px "Barlow Condensed",sans-serif;width:38px;text-align:right}
+.spop .btn{min-height:38px;padding:8px 14px;font-size:13px}
 </style>
 <header class="bar"><div class="bar-in">
   <a class="logo" href="#" id="logo" aria-label="Riftillion ana ekran"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L54 17 V43 L32 60 L10 43 V17 Z" fill="#0a1428" stroke="#c8aa6e" stroke-width="2.5"/><path d="M32 14 L44 21 V38 L32 48 L20 38 V21 Z" fill="none" stroke="#785a28" stroke-width="1.5"/><path d="M32 22 L39 31 L32 42 L25 31 Z" fill="#0ac8b9"/><path d="M32 22 L39 31 L32 31 Z" fill="#cdfafa"/></svg><b>RIFTILLION</b></a>
-  <div class="stats" id="stats"></div>
+  <div class="rt"><div class="stats" id="stats"></div>
+  <div class="snd"><button class="sbtn" id="sndBtn" aria-label="Ses ayarı" aria-expanded="false" aria-controls="sndPop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndWaves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path id="sndX" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" hidden/></svg></button>
+    <div class="spop frame" id="sndPop" hidden><span class="klabel">Ses seviyesi</span><div class="srow"><input type="range" id="sndVol" min="0" max="100" step="5" aria-label="Ses seviyesi"><b id="sndVal"></b></div><div class="row"><button class="btn" id="sndMute">Sesi kapat</button><button class="btn pri" id="sndTest">Dene</button></div></div></div>
+</div>
 </div></header>
 
 <style>
@@ -340,6 +357,35 @@ select{min-height:44px;font:16px Barlow,sans-serif;background:#010a13;color:var(
 </main>
 
 <style>
+.wrap{max-width:940px;grid-template-columns:minmax(0,1fr)!important}
+.lad{order:-1;position:static;padding:12px 16px}
+.lad h3{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-bottom:8px}.lad h3 b{display:inline;font-size:19px}
+.steps{flex-direction:row;padding:0 0 14px;justify-content:space-between}
+.trk{left:4px;right:4px;top:auto;bottom:0;width:auto;height:3px}
+.trk i{top:0;bottom:0;height:auto;width:calc(var(--p,0)*1%)}
+.steps li{flex-direction:column;padding:4px 2px;gap:3px}
+.steps li .lpv{display:none}
+.steps li b{font-size:12px}
+.steps .em{width:clamp(22px,6vw,38px);height:auto}
+.steps li.on{background:radial-gradient(circle at 50% 35%,#c8aa6e33,transparent 70%)}
+@media(max-width:700px){.steps li b{display:none}}
+#home h2,#home .lead,#home .klabel{text-align:center;margin-left:auto;margin-right:auto}
+.top{justify-content:center;gap:28px}
+.qrow{display:flex;flex-direction:column;text-align:center;gap:14px}
+form.in{max-width:640px;margin-left:auto;margin-right:auto}
+.msg{text-align:center}
+.rev{max-width:640px;margin:16px auto 0;text-align:center}
+.rev .plus{position:static;display:block;margin:2px 0 4px}
+.rev .row{justify-content:center}
+.note{text-align:center}
+#end{text-align:center}
+.big{flex-direction:column;gap:10px}
+#end .pips,#end .row{justify-content:center}
+.res{text-align:left}
+#pLobby h2,#pLobby .lead,#pRoom h2{text-align:center;margin-left:auto;margin-right:auto}
+</style>
+
+<style>
 .foot{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 30px;color:#6e6a5f;font-size:13px;text-align:center}
 </style>
 <footer class="foot">Riftillion bağımsız bir hayran oyunudur; Riot Games tarafından onaylanmamıştır ve Riot Games ile bağlantılı değildir. League of Legends ve ilgili adlar Riot Games, Inc.'in ticari markalarıdır. Şampiyon, eşya ve rün verileri Data Dragon 16.23.1'den alınmıştır. Krillion ve Minellion'dan esinlenmiştir.</footer>
@@ -461,6 +507,42 @@ function pick(r,avoid){const by={};P.forEach((p,i)=>(by[p.c]=by[p.c]||[]).push(i
     if(!cand.length){cc[cat]=2;continue}out.push(cand[Math.floor(r()*cand.length)]);cc[cat]=(cc[cat]||0)+1}
   return out}
 
+/* sound */
+const SFX=(()=>{let ctx=null,master=null,vol=st.get("vol",.6),muted=st.get("mute",false);
+  const apply=()=>{if(master)master.gain.value=muted?0:vol*vol};
+  function init(){if(ctx)return ctx;try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination);apply()}catch(e){ctx=null}return ctx}
+  function tone(f,t0,d,type,g,f2){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);
+    a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g,t0+.012);a.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(a);a.connect(master);o.start(t0);o.stop(t0+d+.05)}
+  function noise(t0,d,g,from,to){const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+    const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=b;f.type="lowpass";f.frequency.setValueAtTime(from,t0);f.frequency.exponentialRampToValueAtTime(to,t0+d);
+    a.gain.setValueAtTime(g,t0);a.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(f);f.connect(a);a.connect(master);s.start(t0)}
+  const FX={
+    t0:n=>{tone(660,n,.14,"sine",.28);tone(990,n+.03,.1,"sine",.08)},
+    t1:n=>{tone(523,n,.16,"triangle",.26);tone(784,n+.09,.22,"triangle",.26)},
+    t2:n=>{[523,659,784].forEach((f,i)=>tone(f,n+i*.08,.26,"triangle",.24));tone(1568,n+.24,.35,"sine",.08)},
+    t3:n=>{[523,659,784,1047].forEach((f,i)=>{tone(f,n+i*.07,.4,"sawtooth",.06);tone(f*2,n+i*.07,.34,"sine",.1)});noise(n+.25,.55,.05,9000,2500)},
+    t4:n=>{[523,659,784].forEach(f=>tone(f,n,.28,"square",.045));[659,784,1047,1319].forEach((f,i)=>tone(f,n+.18+i*.065,.7,"triangle",.17));tone(2093,n+.46,.9,"sine",.08);tone(2637,n+.56,.8,"sine",.05);noise(n+.42,1,.07,12000,3500)},
+    wrong:n=>tone(150,n,.2,"square",.1,105),
+    timeout:n=>{tone(440,n,.22,"triangle",.2,330);tone(330,n+.2,.4,"triangle",.2,220)},
+    boom:n=>{noise(n,1.1,.65,3200,50);tone(95,n,.7,"sine",.55,38)},
+    turn:n=>{tone(880,n,.12,"sine",.22);tone(1320,n+.09,.18,"sine",.16)},
+    tick:n=>tone(1100,n,.05,"square",.04),
+    rankup:n=>[784,988,1175,1568].forEach((f,i)=>tone(f,n+i*.09,.45,"triangle",.14))};
+  function play(k,delay=0){if(muted||!vol||!FX[k]||!init())return;if(ctx.state=="suspended")ctx.resume();FX[k](ctx.currentTime+.02+delay)}
+  return{play,init,get vol(){return vol},get muted(){return muted},setVol(v){vol=v;st.set("vol",v);if(v>0&&muted){muted=false;st.set("mute",false)}apply()},setMute(m){muted=m;st.set("mute",m);apply()}}})();
+document.addEventListener("pointerdown",()=>SFX.init(),{once:true});
+function sndUI(){const v=Math.round(SFX.vol*100),off=SFX.muted||!v;$("#sndVol").value=v;$("#sndVal").textContent=v+"%";$("#sndMute").textContent=SFX.muted?"Sesi aç":"Sesi kapat";
+  $("#sndWaves").style.display=off?"none":"";$("#sndX").hidden=!off;$("#sndBtn").setAttribute("aria-label",off?"Ses kapalı, ses ayarı":"Ses ayarı")}
+$("#sndBtn").onclick=e=>{e.stopPropagation();const p=$("#sndPop");p.hidden=!p.hidden;$("#sndBtn").setAttribute("aria-expanded",!p.hidden)};
+$("#sndPop").onclick=e=>e.stopPropagation();
+document.addEventListener("click",()=>{if(!$("#sndPop").hidden){$("#sndPop").hidden=true;$("#sndBtn").setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("#sndPop").hidden){$("#sndPop").hidden=true;$("#sndBtn").setAttribute("aria-expanded","false");$("#sndBtn").focus()}});
+$("#sndVol").oninput=e=>{SFX.setVol(+e.target.value/100);sndUI()};
+$("#sndVol").onchange=()=>SFX.play("t2");
+$("#sndMute").onclick=()=>{SFX.setMute(!SFX.muted);sndUI();if(!SFX.muted)SFX.play("t1")};
+let testI=0;$("#sndTest").onclick=()=>{SFX.play("t"+(testI++%5))};
+sndUI();
+
 /* emblems */
 let eid=0;
 function emblem(i){const c=RANKS[i][2],id="em"+(++eid);
@@ -494,13 +576,13 @@ function ask(){
   $("#pLp").textContent=G.lp;$("#pQ").innerHTML=p.q;$("#rev").innerHTML="";$("#msg").textContent="";
   const inp=$("#inp");inp.value="";inp.disabled=false;$("#bGo").disabled=false;inp.focus();
   const end=Date.now()+SECS*1000;clearInterval(timer);
-  const tick=()=>{const left=Math.max(0,end-Date.now());$("#tRing").style.strokeDashoffset=100-left/SECS/10;$("#tNum").textContent=Math.ceil(left/1000);
+  let lastS=SECS;const tick=()=>{const left=Math.max(0,end-Date.now()),sec=Math.ceil(left/1000);if(sec<lastS&&sec<=5&&sec>0)SFX.play("tick");lastS=sec;$("#tRing").style.strokeDashoffset=100-left/SECS/10;$("#tNum").textContent=Math.ceil(left/1000);
     $("#timer").classList.toggle("low",left<5000);if(!left)answer(null)};tick();timer=setInterval(tick,100)}
 function answer(name){
   if(!G||!G.open)return;G.open=false;clearInterval(timer);
-  const p=P[G.ids[G.i]];const r=name?score(p,name):{pct:0,t:-1,lp:0};
-  G.lp+=r.lp;G.res.push({q:G.ids[G.i],a:name,t:r.t,lp:r.lp,pct:r.pct});pips($("#pips"),-1);
-  $("#inp").disabled=true;$("#bGo").disabled=true;$("#pLp").textContent=G.lp;ladder(G.lp);
+  const p=P[G.ids[G.i]];const r=name?score(p,name):{pct:0,t:-1,lp:0};const before=RANKS.indexOf(rankOf(G.lp));
+  G.lp+=r.lp;SFX.play(name?"t"+r.t:"timeout");if(RANKS.indexOf(rankOf(G.lp))>before)SFX.play("rankup",r.t==4?.9:.45);G.res.push({q:G.ids[G.i],a:name,t:r.t,lp:r.lp,pct:r.pct});pips($("#pips"),-1);
+  $("#msg").textContent="";$("#inp").disabled=true;$("#bGo").disabled=true;$("#pLp").textContent=G.lp;ladder(G.lp);
   const tier=r.t>=0?TIERS[r.t]:null,box=document.createElement("div");box.className="rev";box.style.setProperty("--c",tier?tier.c:"#ff6b5b");
   box.innerHTML=`<div class="tier"></div><div class="ans"></div><span class="plus">+${r.lp} LP</span><p class="pp"></p><p>En popüler cevap: <b class="b1"></b> · Riftillion'da Bir: <b class="b2"></b></p><div class="row" style="margin-top:14px"><button class="btn pri" id="bNext">${G.i<6?"Sonraki soru":"Sonucu gör"}</button></div>`;
   box.querySelector(".tier").textContent=tier?tier.n:"Süre doldu";
@@ -536,7 +618,7 @@ function shareText(){return`Riftillion ${G.mode=="daily"?G.date:"Rekabetçi"} �
 
 $("#form").addEventListener("submit",e=>{e.preventDefault();if(!G||!G.open)return;
   const v=$("#inp").value.trim();if(!v)return;const n=match(v,P[G.ids[G.i]]);
-  if(n)answer(n);else{const f=$("#form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#msg").textContent="Bu soru için geçerli bir cevap değil, tekrar dene.";$("#inp").select()}});
+  if(n)answer(n);else{SFX.play("wrong");const f=$("#form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#msg").textContent="Bu soru için geçerli bir cevap değil, tekrar dene.";$("#inp").select()}});
 $("#bDaily").onclick=()=>start("daily");$("#bUnl").onclick=()=>start("comp");$("#bAgain").onclick=()=>start("comp");
 const home=()=>{clearInterval(timer);if(G)G.open=false;screen("home");ladder(0)};
 $("#bHome").onclick=home;
@@ -546,7 +628,7 @@ $("#bShare").onclick=async()=>{const t=shareText();
   setTimeout(()=>$("#bShare").textContent="Sonucu kopyala",1800)};
 
 $("#nQ").textContent=P.length;showStats();ladder(0);screen("home");
-window.RFT={P,match,score,TIERS,lbl,screen,st,ladder,showHome:home};
+window.RFT={P,match,score,TIERS,lbl,screen,st,ladder,showHome:home,SFX};
 }
 </script>
 
@@ -669,13 +751,14 @@ function render(){
   if(S.holder!=lastHolder){showType(S.holder,"");lastHolder=S.holder}
   const fresh=S.ev!=lastEv;lastEv=S.ev;const L=S.last,who=L&&S.players.find(p=>p.id==L.who);
   const feed=$("#gFeed");
+  if(fresh&&L&&S.phase!="lobby"){if(L.k=="ans")R.SFX.play("t"+L.t);else if(L.k=="boom")R.SFX.play("boom")}
   if(L&&L.k=="ans"&&who){const t=R.TIERS[L.t];feed.innerHTML=`<b></b> → <span class="a"></span> <span style="color:${t.c}">${t.n}</span>${L.bonus?' · <b style="color:#ff6b7d">+1 can!</b>':""}`;feed.querySelector("b").textContent=who.name;feed.querySelector(".a").textContent=R.lbl(L.a)}
   else if(L&&L.k=="boom"&&who){feed.innerHTML=`Bomba <b></b> elindeyken patladı!${L.dead?" Elendi.":" −1 can."}`;feed.querySelector("b").textContent=who.name;
     if(fresh){ring.classList.remove("boom");void ring.offsetWidth;ring.classList.add("boom");const s=[...ring.querySelectorAll(".seat")].find(e=>e.dataset.id==L.who);if(s)s.classList.add("hit")}}
   else feed.textContent="";
   $("#gUsed").innerHTML="";for(const u of S.used.slice(-14)){const s=document.createElement("span");s.textContent=R.lbl(u);$("#gUsed").appendChild(s)}
   const mine=S.phase=="play"&&S.holder==myId,inp=$("#gInp");ring.classList.toggle("mine",mine);
-  if(inp.disabled==mine){inp.disabled=!mine;$("#gGo").disabled=!mine;if(mine){inp.value="";inp.focus();$("#gMsg").textContent=""}}
+  if(inp.disabled==mine){inp.disabled=!mine;$("#gGo").disabled=!mine;if(mine){inp.value="";inp.focus();$("#gMsg").textContent="";R.SFX.play("turn",S.last&&S.last.k=="ans"?.35:0)}}
   inp.placeholder=mine?"Sıra sende! Yaz ve Enter'a bas":S.phase=="boom"?"Yeni soru geliyor…":"Sıranı bekle…";
   const ov=$("#gOver");ov.hidden=S.phase!="over"||ov.dataset.closed==S.ev;
   if(S.phase=="over"&&!ov.hidden){const wp=S.players.find(p=>p.id==S.winner);
@@ -691,9 +774,9 @@ function render(){
 function showType(id,v){const p=S&&S.players.find(x=>x.id==id);const el=$("#gType");
   if(!p||!S||S.phase=="over"){el.textContent="";return}
   el.innerHTML="<small></small><span></span>";el.querySelector("small").textContent=(id==myId?"Sıra sende":p.name+" yazıyor");el.querySelector("span").textContent=v}
-function bad(r){$("#gMsg").textContent=r;const f=$("#gForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#gInp").select()}
+function bad(r){R.SFX.play("wrong");$("#gMsg").textContent=r;const f=$("#gForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#gInp").select()}
 
-function clock(){if(!S||$("#pGame").hidden)return;const play=S.phase=="play",left=play?Math.max(0,localEnd-Date.now()):0;
+let lastSec=99;function clock(){if(!S||$("#pGame").hidden)return;const play=S.phase=="play",left=play?Math.max(0,localEnd-Date.now()):0;const sec=Math.ceil(left/1000);if(play&&S.holder==myId&&sec<lastSec&&sec<=3&&sec>0)R.SFX.play("tick");lastSec=sec;
   $("#gRing").style.strokeDashoffset=play?100-left/TURN*100:100;$("#gSec").textContent=play?Math.ceil(left/1000):"";
   $("#bwrap").classList.toggle("low",play&&left<3500)}
 setInterval(clock,100);

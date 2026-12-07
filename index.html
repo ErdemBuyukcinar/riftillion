@@ -1,92 +1,137 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riftillion</title>
-<meta name="claude:search" content="Riftillion is a daily League of Legends trivia game in the style of Krillion and Minellion. Each round has seven prompts about champions, regions, items, runes, skins and the Rift; you type an answer before the timer ends, and rarer answers earn more LP. Your LP climbs a ranked ladder from Iron to Challenger, drawn in deep blue and gold like a game client. A multiplayer Bomb Party mode lets 2 to 16 friends join a room by code and pass a bomb, naming answers before it explodes, like a hot potato word game.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Riftillion is a daily League of Legends trivia game in the style of Krillion and Minellion. Each round has seven prompts about champions, regions, items, runes, skins and the Rift; you type an answer before the timer ends, and rarer answers earn more LP. Your LP climbs a ranked ladder of drawn emblems from Iron to Challenger, framed in gold and hextech teal like a game client. A multiplayer Bomb Party mode lets 2 to 16 friends join a room by code and pass a bomb with a visible 10-second turn timer, like a hot potato word game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a game client at night — confident, gold-trimmed, a little ceremonial
-   IDEA: a ranked ladder; every rare answer lifts you a tier
-   PICTURE: the live game card beside a tall ladder of ten gem tiers that fills as LP rises
-   COLOUR and TYPE: abyss blue #091428, gold #c8aa6e, hextech teal accent; Cinzel titles, Barlow text
-   LAYOUT: modest title, then game card + ladder side by side; under 720px the ladder becomes a row on top */
-:root{color-scheme:dark;--bg:#091428;--bg2:#0d1c36;--panel:#0f2140;--line:#24406a;--ink:#efe6d2;--mute:#9fb0c4;--gold:#c8aa6e;--gold2:#f0d8a0;--hex:#0ac8b9;--bad:#ff7a6b}
+/* VOICE: the game client at night — gold filigree, hextech glow, ceremony without clutter
+   IDEA: a ranked ladder; every rare answer lifts you toward Challenger
+   PICTURE: the framed game panel beside a column of drawn rank emblems that light up as LP rises
+   COLOUR and TYPE: void #010a13, gold #c8aa6e/#f0e6d2, hextech teal #0ac8b9; Cinzel display, Barlow text, Barlow Condensed labels
+   LAYOUT: client top bar, then panel + ladder; under 760px the ladder becomes a row of emblems above the panel */
+:root{color-scheme:dark;--void:#010a13;--navy:#091428;--panel:#0a1428;--gold:#c8aa6e;--hi:#f0e6d2;--gdk:#785a28;--gln:#463714;--teal:#0ac8b9;--tdk:#005a82;--ink:#f0e6d2;--mute:#a09b8c;--bad:#ff6b5b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16335e 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:radial-gradient(900px 420px at 50% -60px,#0b3a4e88,transparent 70%),radial-gradient(700px 500px at 100% 100%,#1a1230aa,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23c8aa6e' stroke-opacity='.05'/%3E%3C/svg%3E"),var(--void)}
 button{font:inherit;cursor:pointer}
-:focus-visible{outline:2px solid var(--hex);outline-offset:2px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn{min-height:46px;padding:10px 22px;font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--hi);background:linear-gradient(180deg,#1e2328,#11161b);border:2px solid;border-image:linear-gradient(180deg,var(--gold),var(--gdk)) 1;transition:filter .15s,box-shadow .15s}
+.btn:hover{filter:brightness(1.18);box-shadow:0 0 14px #c8aa6e44}
+.btn.pri{color:#cdfafa;background:linear-gradient(180deg,#0a5a6e,#0a2a35);border-image:linear-gradient(180deg,var(--teal),var(--tdk)) 1}
+.btn.pri:hover{box-shadow:0 0 18px #0ac8b977;color:#fff}
+.btn:disabled{opacity:.45;cursor:default;filter:none;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.top{padding:22px max(5vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1240px;margin:auto}
-.top h1{font:800 clamp(32px,5vw,46px)/1.05 Cinzel,serif;margin:0;color:var(--gold2);letter-spacing:.02em}
-.top p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.stats{display:flex;gap:18px;color:var(--mute);font-size:14px}
-.stats b{display:block;color:var(--ink);font-size:20px;line-height:1.1}
+.bar{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#010a13f2,#010a13d9);border-bottom:1px solid var(--gln);backdrop-filter:blur(6px)}
+.bar::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:var(--void);border:1px solid var(--gold)}
+.bar-in{max-width:1240px;margin:auto;padding:10px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.logo b{font:800 clamp(22px,3vw,28px)/1 Cinzel,serif;letter-spacing:.06em;background:linear-gradient(180deg,#f0e6d2,#c8aa6e 60%,#785a28);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:flex;gap:6px}
+.stats div{display:flex;align-items:baseline;gap:6px;padding:5px 10px;border:1px solid var(--gln);background:#0a142899;font-size:13px;color:var(--mute)}
+.stats b{color:var(--hi);font:700 17px "Barlow Condensed",sans-serif}
+@media(max-width:520px){.stats span{display:none}}
 </style>
-<header class="top">
-  <div><h1>Riftillion</h1><p>Günlük League of Legends bilgi yarışması. Nadir cevaplar daha çok LP kazandırır.</p></div>
+<header class="bar"><div class="bar-in">
+  <a class="logo" href="#" id="logo" aria-label="Riftillion ana ekran"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L54 17 V43 L32 60 L10 43 V17 Z" fill="#0a1428" stroke="#c8aa6e" stroke-width="2.5"/><path d="M32 14 L44 21 V38 L32 48 L20 38 V21 Z" fill="none" stroke="#785a28" stroke-width="1.5"/><path d="M32 22 L39 31 L32 42 L25 31 Z" fill="#0ac8b9"/><path d="M32 22 L39 31 L32 31 Z" fill="#cdfafa"/></svg><b>RIFTILLION</b></a>
   <div class="stats" id="stats"></div>
-</header>
+</div></header>
 
 <style>
-.wrap{max-width:1240px;margin:auto;padding:14px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px}
-.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:6px;padding:clamp(20px,3.4vw,38px);min-height:470px;box-shadow:0 0 0 1px #0006,0 20px 50px #0008;position:relative}
-.card::before{content:"";position:absolute;inset:6px;border:1px solid #c8aa6e33;border-radius:3px;pointer-events:none}
+.wrap{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 36px;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:22px}
+.wrap.solo{grid-template-columns:minmax(0,1fr)}.wrap.solo .lad{display:none}
+.frame{position:relative;background:linear-gradient(180deg,#0c1a30f0,#07101ef0);border:1px solid var(--gln);box-shadow:0 24px 60px #000a,inset 0 0 0 1px #0ac8b90d}
+.frame::after{content:"";position:absolute;inset:-1px;pointer-events:none;
+ background:linear-gradient(var(--gold),var(--gold)) left top/22px 2px,linear-gradient(var(--gold),var(--gold)) left top/2px 22px,linear-gradient(var(--gold),var(--gold)) right top/22px 2px,linear-gradient(var(--gold),var(--gold)) right top/2px 22px,linear-gradient(var(--gold),var(--gold)) left bottom/22px 2px,linear-gradient(var(--gold),var(--gold)) left bottom/2px 22px,linear-gradient(var(--gold),var(--gold)) right bottom/22px 2px,linear-gradient(var(--gold),var(--gold)) right bottom/2px 22px;background-repeat:no-repeat}
+.card{padding:clamp(20px,3.4vw,40px);min-height:500px}
 .scr[hidden]{display:none}
-h2{font:700 clamp(24px,3.4vw,34px)/1.12 Cinzel,serif;margin:0 0 12px;color:var(--gold2);text-wrap:balance}
-.lead{color:var(--mute);max-width:60ch;margin:0 0 18px}
-.btn{min-height:46px;padding:10px 22px;border-radius:3px;border:1px solid var(--gold);background:linear-gradient(180deg,#1e3a5c,#12284a);color:var(--gold2);font-weight:700;letter-spacing:.02em}
-.btn:hover{background:linear-gradient(180deg,#285079,#173560)}
-.btn.pri{background:linear-gradient(180deg,#0ac8b9,#058a80);border-color:#7fffe9;color:#04201d}
-.btn.pri:hover{filter:brightness(1.1)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:22px 0 0}
-.how div{border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:#0a1830;font-size:15px;color:var(--mute)}
-.how b{display:block;color:var(--ink);font-size:16px}
-.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:14px}
-.tiers span{border:1px solid currentColor;border-radius:99px;padding:3px 10px}
+h2{font:700 clamp(26px,3.6vw,40px)/1.08 Cinzel,serif;margin:0 0 10px;color:var(--hi);text-wrap:balance}
+.lead{color:var(--mute);max-width:58ch;margin:0 0 22px;font-size:17px}
+.msg{min-height:24px;margin-top:8px;font-size:15px;color:var(--bad)}
 </style>
 <main class="wrap">
-<section class="card">
+<section class="card frame">
+
+<style>
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 26px}
+.mode{position:relative;text-align:left;color:var(--ink);padding:18px 18px 16px;min-height:178px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(160deg,#0f2440,#08111f 70%);border:1px solid var(--gln);transition:border-color .2s,transform .2s,box-shadow .2s}
+.mode:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 10px 30px #000a,0 0 0 1px #c8aa6e55}
+.mode svg{width:46px;height:46px;margin-bottom:4px}
+.mode b{font:700 21px/1.1 Cinzel,serif;color:var(--hi)}
+.mode span{color:var(--mute);font-size:15px;line-height:1.4}
+.mode i{margin-top:auto;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--gold)}
+.mode.main{background:linear-gradient(160deg,#0a3a48,#08151f 75%);border-color:#0ac8b955}
+.mode.main i{color:var(--teal)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 22px;margin:0 0 22px;color:var(--mute);font-size:15px}
+.facts p{margin:0;padding-left:14px;border-left:1px solid var(--gln)}
+.facts b{color:var(--hi);font-weight:600}
+.tkey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.tkey div{padding:8px 8px 7px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#0a1428),#0a1428);border-top:2px solid var(--c);font-size:13px;line-height:1.25}
+.tkey b{display:block;color:var(--c);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.03em}
+.tkey span{color:var(--mute)}
+.klabel{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+@media(max-width:600px){.tkey{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
   <div class="scr" id="home">
-    <h2>Yedi soru. Yirmi saniye. Herkesin aklına gelmeyeni bul.</h2>
-    <p class="lead">Her soruda bir şampiyon, eşya, rün ya da başka bir League of Legends şeyi yaz. Ne kadar az oyuncu aynı cevabı verirse o kadar çok LP kazanırsın. Iron'dan başla, Challenger'a tırman.</p>
-    <div class="row"><button class="btn pri" id="bDaily">Bugünün maçı</button><button class="btn" id="bUnl">Sınırsız mod</button><button class="btn" id="bParty">Bomba Partisi · online</button></div>
-    <div class="how">
-      <div><b><span id="nQ">500+</span> soruluk havuz</b>Her set bu havuzdan 7 soru seçer. Günlük set herkes için aynıdır; sınırsız modda gördüğün sorular tekrar gelmez.</div>
-      <div><b>20 saniye</b>Süre dolarsa o sorudan 0 LP alırsın. Geçersiz cevapta tekrar deneyebilirsin.</div>
-      <div><b>Türkçe de geçer</b>Oyunun Türkçe adları da doğru sayılır: Ebedi Kılıç = Infinity Edge, Sıçra = Flash. MF, J4, IE gibi kısaltmalar ve küçük yazım hataları da kabul edilir.</div>
+    <h2>Herkesin aklına geleni değil, kimsenin aklına gelmeyeni yaz.</h2>
+    <p class="lead">Her soruya uyan bir League of Legends şampiyonu, eşyası ya da rünü söyle. Cevabın ne kadar nadirse o kadar çok LP kazanırsın. Iron'dan başla, Challenger'a tırman.</p>
+    <div class="modes">
+      <button class="mode main" id="bDaily"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 13 V35 L24 45 L6 35 V13 Z" fill="#0a2a35" stroke="#0ac8b9" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="none" stroke="#cdfafa" stroke-width="2"/><path d="M24 10v5M24 33v5M10 24h5M33 24h5M14 14l3.5 3.5M30.5 30.5L34 34M34 14l-3.5 3.5M17.5 30.5L14 34" stroke="#0ac8b9" stroke-width="2" stroke-linecap="round"/></svg><b>Günlük maç</b><span>Bugünün 7 sorusu. Herkes aynı seti oynar, günde bir kez.</span><i>Oyna</i></button>
+      <button class="mode" id="bUnl"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 13 V35 L24 45 L6 35 V13 Z" fill="#1a1608" stroke="#c8aa6e" stroke-width="2"/><path d="M15 24c0-3 2-5 4.5-5S24 21 24 24s2 5 4.5 5S33 27 33 24s-2-5-4.5-5S24 21 24 24s-2 5-4.5 5S15 27 15 24z" fill="none" stroke="#f0e6d2" stroke-width="2.2"/></svg><b>Sınırsız</b><span>İstediğin kadar yeni set. Gördüğün sorular tekrar gelmez.</span><i>Oyna</i></button>
+      <button class="mode" id="bParty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 13 V35 L24 45 L6 35 V13 Z" fill="#1a0f0c" stroke="#c8aa6e" stroke-width="2"/><circle cx="22" cy="27" r="9" fill="#141c2c" stroke="#0ac8b9" stroke-width="2"/><path d="M27 19q4-6 9-4" fill="none" stroke="#c8aa6e" stroke-width="2" stroke-linecap="round"/><circle cx="36.5" cy="14.5" r="2.6" fill="#ffd27a"/></svg><b>Bomba Partisi</b><span>2–16 arkadaş, tek oda. Bombayı 10 saniyede geçir, patlarsa can gider.</span><i>Online · oda kur</i></button>
     </div>
-    <div class="tiers" id="tierKey"></div>
+    <div class="facts">
+      <p><b><span id="nQ">500+</span> soru</b> şampiyonlar, bölgeler, eşyalar, rünler, kostümler ve Arcane üzerine.</p>
+      <p><b>20 saniye</b> her soru için. Geçersiz cevapta süre bitene kadar tekrar deneyebilirsin.</p>
+      <p><b>Türkçe ya da İngilizce:</b> Ebedi Kılıç da Infinity Edge de, MF de Miss Fortune da geçer.</p>
+    </div>
+    <p class="klabel">Cevap nadirliği</p>
+    <div class="tkey" id="tierKey"></div>
   </div>
 
 <style>
-.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:10px}
-.meta b{color:var(--gold);font-weight:700}
-.bar{height:6px;background:#06101f;border-radius:9px;overflow:hidden;margin-bottom:22px}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--hex),var(--gold));transform-origin:left;transition:transform .1s linear}
-.bar.low i{background:var(--bad)}
-.q{font:600 clamp(22px,3vw,30px)/1.2 Cinzel,serif;margin:0 0 20px;text-wrap:balance}
-.q b{color:var(--hex)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 22px}
+.pips{display:flex;gap:6px}
+.pips i{width:18px;height:20px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c,#1e2a3a);transition:background .3s}
+.pips i.cur{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.lpc{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:var(--mute);text-transform:uppercase}
+.lpc b{font-size:26px;color:var(--gold);margin-right:4px}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:0 0 22px}
+.timer{position:relative;width:72px;height:72px}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer circle{fill:none;stroke-width:5}
+.timer .bgc{stroke:#1e2a3a}
+.timer .fgc{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .1s linear,stroke .3s}
+.timer.low .fgc{stroke:var(--bad)}
+.timer span{position:absolute;inset:0;display:grid;place-items:center;font:700 26px "Barlow Condensed",sans-serif;color:var(--hi)}
+.qmode{display:block;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.q{font:600 clamp(22px,3vw,32px)/1.2 Cinzel,serif;margin:0;text-wrap:balance}
+.q b{color:var(--teal)}
 form.in{display:flex;gap:10px}
-form.in input{flex:1;min-height:52px;font:500 18px Barlow,sans-serif;padding:10px 14px;border-radius:3px;border:1px solid var(--line);background:#06101f;color:var(--ink)}
-form.in input:focus{border-color:var(--hex);outline:none;box-shadow:0 0 0 3px #0ac8b933}
-.shake{animation:sh .35s}
-@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.msg{min-height:24px;margin-top:8px;font-size:15px;color:var(--bad)}
-.rev{margin-top:12px;border:1px solid var(--line);border-radius:4px;padding:16px 18px;background:#0a1830;animation:up .3s ease-out}
+form.in input{flex:1;min-height:54px;font:500 19px Barlow,sans-serif;padding:10px 16px;border:1px solid var(--gln);border-bottom:2px solid var(--gold);background:#010a13;color:var(--hi)}
+form.in input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px #0ac8b922,inset 0 0 20px #0ac8b911}
+form.in input:disabled{opacity:.6}
+.rev{position:relative;margin-top:16px;padding:18px 20px;background:radial-gradient(500px 120px at 0 0,color-mix(in srgb,var(--c) 22%,transparent),transparent),#08111f;border:1px solid color-mix(in srgb,var(--c) 55%,#463714);animation:up .3s ease-out}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
-.rev .ans{font:700 26px/1.15 Cinzel,serif}
-.rev .tier{font-weight:700;font-size:18px}
-.rev p{margin:6px 0 0;color:var(--mute);font-size:15px}
-.rev p b{color:var(--ink)}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
+.rev .tier{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.rev .ans{font:700 clamp(22px,3vw,30px)/1.15 Cinzel,serif;color:var(--hi);margin:2px 0 4px}
+.rev .plus{position:absolute;right:20px;top:16px;font:700 30px "Barlow Condensed",sans-serif;color:var(--c);text-shadow:0 0 18px var(--c);animation:rise .6s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.rev p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.rev p b{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:600px){form.in{flex-direction:column}.qrow{gap:14px}.timer{width:58px;height:58px}}
 </style>
   <div class="scr" id="play" hidden>
-    <div class="meta"><span id="pNum"></span><span><b id="pLp">0</b> LP</span></div>
-    <div class="bar" id="bar"><i id="barI"></i></div>
-    <p class="q" id="pQ"></p>
+    <div class="top"><div class="pips" id="pips" aria-label="Soru ilerlemesi"></div><div class="lpc"><b id="pLp">0</b>LP</div></div>
+    <div class="qrow">
+      <div class="timer" id="timer"><svg viewBox="0 0 60 60"><circle class="bgc" cx="30" cy="30" r="26"/><circle class="fgc" id="tRing" cx="30" cy="30" r="26" pathLength="100"/></svg><span id="tNum">20</span></div>
+      <div><span class="qmode" id="pNum"></span><p class="q" id="pQ"></p></div>
+    </div>
     <form class="in" id="form" autocomplete="off"><input id="inp" aria-label="Cevabın" placeholder="Cevabını yaz…" spellcheck="false"><button class="btn pri" id="bGo">Gönder</button></form>
     <div class="msg" id="msg" role="status"></div>
     <div id="rev"></div>
@@ -94,78 +139,98 @@ form.in input:focus{border-color:var(--hex);outline:none;box-shadow:0 0 0 3px #0
   </div>
 
 <style>
-.res{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:15px}
-.res td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-.res td:last-child{text-align:right;white-space:nowrap;font-weight:700}
-.res small{display:block;color:var(--mute)}
-.big{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
-.big .gem{width:54px;height:54px}
-.big b{font:800 clamp(28px,4vw,40px)/1 Cinzel,serif;display:block}
+.big{display:flex;align-items:center;gap:20px;margin:6px 0 18px}
+.big .em{width:110px;flex:none;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--c) 60%,transparent))}
+.big b{font:800 clamp(32px,5vw,48px)/1 Cinzel,serif;display:block}
 .big span{color:var(--mute)}
-textarea.share{width:100%;min-height:120px;margin-top:10px;background:#06101f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px;font:14px/1.4 Barlow,sans-serif}
+.res{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:15px}
+.res th{text-align:left;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--gln)}
+.res td{padding:10px 8px;border-bottom:1px solid #1e2a3a;vertical-align:top}
+.res td:last-child,.res th:last-child{text-align:right;white-space:nowrap}
+.res td:last-child{font:700 18px "Barlow Condensed",sans-serif}
+.res small{display:block;color:var(--mute)}
+textarea.share{width:100%;min-height:110px;margin-top:10px;background:#010a13;color:var(--ink);border:1px solid var(--gln);padding:10px;font:14px/1.4 Barlow,sans-serif}
+@media(max-width:600px){.res{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #1e2a3a}.stack td{border:0;padding:2px 0;text-align:left!important}}
 </style>
   <div class="scr" id="end" hidden>
-    <h2 id="eTitle">Maç bitti</h2>
-    <div class="big"><div class="gem" id="eGem"></div><div><b id="eRank"></b><span id="eLp"></span></div></div>
+    <span class="qmode" id="eTitle">Maç bitti</span>
+    <div class="big"><div class="em" id="eGem"></div><div><b id="eRank"></b><span id="eLp"></span><div class="pips" id="ePips" style="margin-top:10px"></div></div></div>
     <table class="res stack"><thead><tr><th>Soru</th><th>Cevap</th><th>LP</th></tr></thead><tbody id="eRows"></tbody></table>
     <div class="row"><button class="btn pri" id="bShare">Sonucu kopyala</button><button class="btn" id="bAgain">Sınırsız: yeni set</button><button class="btn" id="bHome">Ana ekran</button></div>
     <div id="shareBox"></div>
   </div>
 
 <style>
-.wrap.solo{grid-template-columns:minmax(0,1fr)}.wrap.solo .lad{display:none}
-.fld{display:grid;gap:6px;margin:0 0 14px;max-width:420px;font-size:15px;color:var(--mute)}
-.fld input,.code-in{min-height:48px;font:500 17px Barlow,sans-serif;padding:8px 12px;border-radius:3px;border:1px solid var(--line);background:#06101f;color:var(--ink)}
-.code-in{width:150px;text-transform:uppercase;letter-spacing:.15em}
-.rules{columns:2 260px;gap:22px;margin:0 0 18px;padding-left:18px;color:var(--mute);font-size:15px}
-.rules li{margin:0 0 6px;break-inside:avoid}
-.codebox{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
-.codebox b{font:800 34px/1 Cinzel,serif;letter-spacing:.12em;color:var(--hex)}
-.plist{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.plist li{border:1px solid var(--line);border-radius:4px;padding:9px 12px;background:#0a1830}
-.plist li small{color:var(--gold);margin-left:6px}
-select{min-height:44px;font:16px Barlow,sans-serif;background:#06101f;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:6px 10px}
-.pq{font:600 clamp(20px,2.8vw,27px)/1.2 Cinzel,serif;margin:0 0 6px;text-align:center;text-wrap:balance}
-.pq b{color:var(--hex)}
-.pmeta{text-align:center;color:var(--mute);font-size:14px;margin:0 0 4px}
-.ring{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto}
-.ring::before{content:"";position:absolute;inset:13%;border-radius:50%;border:1px dashed #c8aa6e44}
-.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(78px,20%,116px);text-align:center;padding:6px 4px;border-radius:6px;border:1px solid var(--line);background:#0a1830;transition:box-shadow .2s,border-color .2s}
-.seat .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .hp{color:#ff6b7d;font-size:14px;letter-spacing:1px;min-height:18px}
-.seat .xb{height:4px;background:#06101f;border-radius:4px;overflow:hidden;margin-top:3px}
-.seat .xb i{display:block;height:100%;background:var(--hex)}
-.seat.me{border-color:var(--gold)}
-.seat.hold{border-color:var(--hex);box-shadow:0 0 0 2px var(--hex),0 0 22px #0ac8b966}
-.seat.dead{opacity:.35}
+.fld{display:grid;gap:6px;margin:0 0 16px;max-width:380px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.fld input,.code-in{min-height:50px;font:500 18px Barlow,sans-serif;letter-spacing:0;text-transform:none;padding:8px 14px;border:1px solid var(--gln);border-bottom:2px solid var(--gold);background:#010a13;color:var(--hi)}
+.code-in{width:150px;text-transform:uppercase;letter-spacing:.2em;font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 24px;margin:0 0 22px;padding:0;list-style:none;color:var(--mute);font-size:15px}
+.rules li{padding-left:18px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.rules b{color:var(--hi);font-weight:600}
+.codebox{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 18px;padding:14px 18px;background:#08111f;border:1px solid var(--gln)}
+.codebox span{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.codebox b{font:800 36px/1 Cinzel,serif;letter-spacing:.14em;color:var(--teal);text-shadow:0 0 16px #0ac8b966}
+.plist{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.plist li{display:flex;align-items:center;gap:10px;border:1px solid var(--gln);padding:8px 10px;background:#08111f}
+.plist small{display:block;color:var(--gold);font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tok{width:38px;height:38px;flex:none;display:grid;place-items:center;font:700 17px Cinzel,serif;color:var(--hi);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,hsl(var(--h) 45% 38%),hsl(var(--h) 50% 16%))}
+select{min-height:44px;font:16px Barlow,sans-serif;background:#010a13;color:var(--ink);border:1px solid var(--gln);padding:6px 10px}
+.pmeta{text-align:center;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.pq{font:600 clamp(20px,2.8vw,28px)/1.2 Cinzel,serif;margin:0 0 8px;text-align:center;text-wrap:balance}
+.pq b{color:var(--teal)}
+.ring{position:relative;width:min(100%,560px);aspect-ratio:1;margin:clamp(40px,9vw,46px) auto clamp(44px,10vw,50px)}
+.ring::before{content:"";position:absolute;inset:12%;border-radius:50%;border:1px solid #c8aa6e33;box-shadow:inset 0 0 60px #0ac8b90f}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(74px,19%,112px);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;transition:filter .2s}
+.seat .tok{width:clamp(40px,9vw,54px);height:clamp(40px,9vw,54px);font-size:clamp(16px,3vw,22px);transition:box-shadow .2s}
+.seat .nm{font-weight:700;font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .hp{color:#ff5e74;font-size:13px;letter-spacing:1px;min-height:17px;line-height:1.3}
+.seat .hp em{font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-style:normal}
+.seat .xb{width:70%;height:3px;background:#1e2a3a;overflow:hidden}
+.seat .xb i{display:block;height:100%;background:var(--teal)}
+.seat.me .nm{color:var(--gold)}
+.seat.hold .tok{outline:3px solid var(--teal);outline-offset:3px;filter:drop-shadow(0 0 14px #0ac8b9)}
+.seat.hold .nm{color:var(--teal)}
+.seat.dead{filter:grayscale(1) opacity(.4)}
 .seat.hit{animation:hit .6s}
-@keyframes hit{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
-.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44%;text-align:center}
-.bomb{width:52%;margin:0 auto;display:block;animation:pulse 1.1s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes hit{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-58%,-50%)}75%{transform:translate(-42%,-50%)}}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;text-align:center}
+.bwrap{position:relative;width:66%;aspect-ratio:1;margin:0 auto}
+.fuse{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.fuse circle{fill:none;stroke-width:4}
+.fuse .fbg{stroke:#1e2a3a}
+.fuse .fg{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .1s linear}
+.bwrap.low .fg{stroke:var(--bad)}
+.bomb{position:absolute;inset:12%;width:76%;height:76%}
+.bwrap.low .bomb{animation:pulse .5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#gSec{position:absolute;inset:12% 0 0;display:grid;place-items:center;font:700 clamp(22px,5vw,34px) "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 2px 8px #000}
+.bwrap.low #gSec{color:#ffb3a8}
 .arrow{position:absolute;left:50%;top:50%;width:0;height:0;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.arrow i{position:absolute;left:0;top:-7px;width:0;height:0;border-left:16px solid var(--hex);border-top:7px solid transparent;border-bottom:7px solid transparent;transform:translateX(min(17vw,92px))}
-.tw{font-weight:700;font-size:clamp(14px,2.2vw,18px);min-height:26px;color:var(--gold2);overflow-wrap:anywhere}
-.tw small{display:block;color:var(--mute);font-weight:500;font-size:13px}
-.ring.boom::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffd27a 0,#ff6a3d55 30%,transparent 60%);animation:fl .7s forwards}
+.arrow i{position:absolute;left:0;top:-7px;border-left:15px solid var(--teal);border-top:7px solid transparent;border-bottom:7px solid transparent;transform:translateX(min(19vw,108px));filter:drop-shadow(0 0 6px var(--teal))}
+.tw{font-weight:700;font-size:clamp(14px,2.2vw,18px);min-height:42px;color:var(--hi);overflow-wrap:anywhere;margin-top:4px}
+.tw small{display:block;color:var(--mute);font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ring.boom::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#ffd27a 0,#ff6a3d66 28%,transparent 60%);animation:fl .7s forwards;pointer-events:none}
 @keyframes fl{from{opacity:1}to{opacity:0}}
-.feed{text-align:center;min-height:24px;font-size:15px;color:var(--mute);margin:4px 0}
-.feed b{color:var(--ink)}
-.used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 0;font-size:13px}
-.used span{border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mute)}
+.feed{text-align:center;min-height:26px;font-size:16px;color:var(--mute);margin:6px 0}
+.feed b{color:var(--hi)}
+.used{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0 0;font-size:13px}
+.used span{border:1px solid var(--gln);padding:2px 9px;color:var(--mute);background:#08111f}
 .win{text-align:center;padding:10px 0}
-.win b{font:800 clamp(26px,4vw,38px)/1.1 Cinzel,serif;color:var(--gold2);display:block;margin:6px 0 12px}
+.win b{font:800 clamp(28px,4vw,42px)/1.1 Cinzel,serif;color:var(--gold);display:block;margin:4px 0 14px;text-shadow:0 0 24px #c8aa6e55}
+#gForm{max-width:560px;margin:0 auto}
 </style>
   <div class="scr" id="party" hidden>
     <div id="pLobby">
       <h2>Bomba Partisi</h2>
+      <p class="lead">Arkadaşlarınla aynı odada, bomba elden ele dolaşırken League of Legends bilgini konuştur.</p>
       <ul class="rules">
-        <li>2–16 kişi bir halkada durur, bomba elden ele dolaşır.</li>
-        <li>Bomba sana geldiğinde soruya uyan bir şey yaz. Doğru cevap bombayı sıradakine geçirir.</li>
-        <li>Aynı soru için aynı cevap ikinci kez verilemez.</li>
-        <li>Fitil gizlidir. Bomba kimin elindeyken patlarsa o bir can kaybeder ve yeni soru gelir.</li>
-        <li>Nadir cevaplar XP barını doldurur. Bar dolunca +1 can kazanırsın.</li>
-        <li>Canı biten elenir. Son kalan kazanır.</li>
+        <li><b>2–16 kişi</b> bir halkada durur, bomba sırayla dolaşır.</li>
+        <li>Bomba sana gelince soruya uyan bir şey yaz. <b>Doğru cevap</b> bombayı sıradakine geçirir.</li>
+        <li>Herkesin <b>10 saniyesi</b> var ve süre herkesin ekranında görünür. Süre biterse bomba patlar.</li>
+        <li>Bomba kimde patlarsa <b>bir can</b> kaybeder ve yeni soru gelir.</li>
+        <li>Aynı soru için <b>aynı cevap</b> ikinci kez verilemez.</li>
+        <li>Nadir cevaplar XP barını doldurur, bar dolunca <b>+1 can</b>. Son kalan kazanır.</li>
       </ul>
       <label class="fld">Adın<input id="pName" maxlength="16" autocomplete="nickname" placeholder="Sihirdar adın"></label>
       <div class="row" style="margin-bottom:12px"><button class="btn pri" id="pHost">Oda kur</button><span style="color:var(--mute)">ya da</span><input class="code-in" id="pCode" maxlength="5" placeholder="KOD" aria-label="Oda kodu"><button class="btn" id="pJoin">Odaya katıl</button></div>
@@ -173,11 +238,11 @@ select{min-height:44px;font:16px Barlow,sans-serif;background:#06101f;color:var(
       <button class="btn" id="pBack">Ana ekran</button>
     </div>
     <div id="pRoom" hidden>
-      <h2>Oda</h2>
+      <h2>Oda hazırlanıyor</h2>
       <div class="codebox"><span>Oda kodu</span><b id="rCode"></b><button class="btn" id="rLink">Davet linkini kopyala</button></div>
       <ul class="plist" id="rList"></ul>
       <div class="row" id="rHostCtl"><label style="color:var(--mute)">Başlangıç canı <select id="rHearts"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button class="btn pri" id="rStart">Oyunu başlat</button></div>
-      <p class="msg" id="rMsg" role="status"></p>
+      <p class="msg" id="rMsg" role="status" style="color:var(--mute)"></p>
       <button class="btn" id="rLeave">Odadan çık</button>
     </div>
     <div id="pGame" hidden>
@@ -186,58 +251,62 @@ select{min-height:44px;font:16px Barlow,sans-serif;background:#06101f;color:var(
       <div class="ring" id="ring">
         <div class="arrow" id="arrow"><i></i></div>
         <div class="core">
-          <svg class="bomb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#3b4b66"/><stop offset=".55" stop-color="#141c2c"/><stop offset="1" stop-color="#05080f"/></radialGradient></defs><path d="M62 22 q10 -14 22 -8" fill="none" stroke="#c8aa6e" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="13" r="6" fill="#ffd27a"/><circle cx="86" cy="13" r="3" fill="#fff"/><rect x="50" y="20" width="16" height="12" rx="3" fill="#c8aa6e" transform="rotate(30 58 26)"/><circle cx="46" cy="56" r="34" fill="url(#bg)" stroke="#0ac8b9" stroke-width="3"/><path d="M28 48 a20 20 0 0 1 14 -14" fill="none" stroke="#ffffff55" stroke-width="5" stroke-linecap="round"/><circle cx="46" cy="58" r="9" fill="none" stroke="#0ac8b9" stroke-width="3"/></svg>
+          <div class="bwrap" id="bwrap">
+            <svg class="fuse" viewBox="0 0 100 100" aria-hidden="true"><circle class="fbg" cx="50" cy="50" r="47"/><circle class="fg" id="gRing" cx="50" cy="50" r="47" pathLength="100"/></svg>
+            <svg class="bomb" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bgr" cx="38%" cy="38%" r="70%"><stop offset="0" stop-color="#40536f"/><stop offset=".55" stop-color="#141c2c"/><stop offset="1" stop-color="#03060c"/></radialGradient></defs><path d="M66 24 q9 -13 20 -7" fill="none" stroke="#c8aa6e" stroke-width="4" stroke-linecap="round"/><circle cx="87" cy="16" r="6" fill="#ffd27a"/><circle cx="87" cy="16" r="2.6" fill="#fff"/><rect x="54" y="20" width="17" height="12" rx="3" fill="#c8aa6e" transform="rotate(32 62 26)"/><circle cx="48" cy="58" r="34" fill="url(#bgr)" stroke="#0ac8b9" stroke-width="2.5"/><path d="M29 50 a21 21 0 0 1 14 -14" fill="none" stroke="#ffffff50" stroke-width="5" stroke-linecap="round"/></svg>
+            <span id="gSec"></span>
+          </div>
           <div class="tw" id="gType"></div>
         </div>
       </div>
       <p class="feed" id="gFeed"></p>
       <form class="in" id="gForm" autocomplete="off"><input id="gInp" aria-label="Cevabın" placeholder="Sıranı bekle…" spellcheck="false" disabled><button class="btn pri" id="gGo" disabled>Gönder</button></form>
-      <div class="msg" id="gMsg" role="status"></div>
+      <div class="msg" id="gMsg" role="status" style="text-align:center"></div>
       <div class="used" id="gUsed"></div>
       <div class="win" id="gWin" hidden></div>
-      <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="gLeave">Odadan çık</button></div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="gLeave">Odadan çık</button></div>
     </div>
   </div>
 </section>
 
 <style>
-.lad{background:linear-gradient(180deg,#0c1a33,#081328);border:1px solid var(--line);border-radius:6px;padding:16px 14px;position:relative}
-.lad h3{margin:0 0 10px;font:700 15px Cinzel,serif;color:var(--gold)}
-.steps{list-style:none;margin:0;padding:0 0 0 22px;display:flex;flex-direction:column-reverse;gap:6px;position:relative}
-.trk{position:absolute;left:6px;top:4px;bottom:4px;width:4px;background:#06101f;border-radius:4px;overflow:hidden}
-.trk i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:linear-gradient(0deg,var(--hex),var(--gold2));transition:height .6s cubic-bezier(.2,.8,.2,1)}
-.steps li{display:flex;align-items:center;gap:10px;padding:5px 6px;border-radius:3px;color:var(--mute);font-size:14px;transition:background .3s}
-.steps li b{color:var(--ink);font-weight:600;font-size:15px}
-.steps li span{margin-left:auto;font-size:13px}
-.steps li.on{background:#c8aa6e22;color:var(--gold2)}
-.steps li.on b{color:var(--gold2)}
-.steps li.dim{opacity:.5}
-.gem{width:26px;height:26px;flex:none;position:relative}
-.gem::before{content:"";position:absolute;inset:3px;transform:rotate(45deg);background:linear-gradient(135deg,#fff8 0,var(--c) 38%,#000a 100%);border:1px solid #fff6;box-shadow:0 0 10px var(--c)}
-.gem::after{content:"";position:absolute;inset:9px;transform:rotate(45deg);background:#ffffff55}
+.lad{padding:16px 12px;align-self:start;position:sticky;top:76px}
+.lad h3{margin:0 0 12px;text-align:center;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.lad h3 b{display:block;font:800 22px/1.2 Cinzel,serif;letter-spacing:.02em;text-transform:none;color:var(--hi)}
+.steps{list-style:none;margin:0;padding:0 0 0 16px;display:flex;flex-direction:column-reverse;gap:2px;position:relative}
+.trk{position:absolute;left:3px;top:10px;bottom:10px;width:3px;background:#1e2a3a}
+.trk i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:linear-gradient(0deg,var(--teal),var(--hi));box-shadow:0 0 8px var(--teal);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.steps li{display:flex;align-items:center;gap:10px;padding:3px 8px 3px 4px;color:var(--mute);font-size:14px;transition:background .3s}
+.steps .em{width:34px;height:34px;flex:none;transition:filter .3s}
+.steps .em svg,.big .em svg{display:block;width:100%;height:auto}
+.steps li b{font-weight:600;color:var(--ink)}
+.steps li .lpv{margin-left:auto;font:600 13px "Barlow Condensed",sans-serif}
+.steps li.on{background:linear-gradient(90deg,#c8aa6e2e,transparent)}
+.steps li.on b{color:var(--gold)}
+.steps li.on .em{filter:drop-shadow(0 0 8px var(--c))}
+.steps li.dim .em{filter:saturate(.45) brightness(.7)}
+.steps li.dim b{color:var(--mute)}
 @media(max-width:760px){
   .wrap{grid-template-columns:minmax(0,1fr)}
-  .lad{order:-1;padding:12px}
-  .steps{flex-direction:row;padding:0 0 14px;gap:2px;justify-content:space-between}
-  .trk{left:4px;right:4px;top:auto;bottom:0;width:auto;height:4px}
+  .lad{order:-1;position:static;padding:10px}
+  .lad h3{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-bottom:6px}.lad h3 b{display:inline;font-size:17px}
+  .steps{flex-direction:row;padding:0 0 12px;justify-content:space-between}
+  .trk{left:4px;right:4px;top:auto;bottom:0;width:auto;height:3px}
   .trk i{top:0;bottom:0;height:auto;width:calc(var(--p,0)*1%)}
-  .steps li{flex-direction:column;padding:2px;gap:2px}
-  .steps li b,.steps li span{display:none}
-  .lad h3{font-size:14px}
-  form.in{flex-direction:column}
+  .steps li{padding:0}.steps li b,.steps li .lpv{display:none}
+  .steps .em{width:clamp(22px,7vw,32px);height:auto}
 }
 </style>
-<aside class="lad" aria-label="Rank merdiveni">
-  <h3 id="ladT">Rank: Iron</h3>
+<aside class="lad frame" aria-label="Rank merdiveni">
+  <h3>Rankın <b id="ladT">Iron</b></h3>
   <ol class="steps" id="steps"></ol>
 </aside>
 </main>
 
 <style>
-.foot{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 30px;color:var(--mute);font-size:13px}
+.foot{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 30px;color:#6e6a5f;font-size:13px;text-align:center}
 </style>
 <footer class="foot">Riftillion bağımsız bir hayran oyunudur; Riot Games tarafından onaylanmamıştır ve Riot Games ile bağlantılı değildir. League of Legends ve ilgili adlar Riot Games, Inc.'in ticari markalarıdır. Şampiyon, eşya ve rün verileri Data Dragon 16.23.1'den alınmıştır. Krillion ve Minellion'dan esinlenmiştir.</footer>
-
 <script>
 {
 const $=s=>document.querySelector(s), sp=s=>s.split("|");
@@ -339,16 +408,27 @@ function pick(r,avoid){const by={};P.forEach((p,i)=>(by[p.c]=by[p.c]||[]).push(i
     if(!cand.length){cc[cat]=2;continue}out.push(cand[Math.floor(r()*cand.length)]);cc[cat]=(cc[cat]||0)+1}
   return out}
 
+/* emblems */
+let eid=0;
+function emblem(i){const c=RANKS[i][2],id="em"+(++eid);
+  const wing=i>=7?`<path d="M17 25 L3 15 L7 30 L1 40 L15 37 Z M47 25 L61 15 L57 30 L63 40 L49 37 Z" fill="${c}" stroke="#0009" stroke-width="1.2"/>`:"";
+  const spike=i>=4?`<path d="M15 21 L7 28 L15 34 Z M49 21 L57 28 L49 34 Z" fill="${c}" stroke="#0009"/>`:"";
+  const crown=i>=8?`<path d="M22 10 L26 1 L32 7 L38 1 L42 10 Z" fill="${i==9?"#fff2c0":c}" stroke="#0009"/>`:"";
+  const rim=i>=2?`<path d="M32 15 L44 22 V38 L32 48 L20 38 V22 Z" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.4"/>`:"";
+  const gem=i>=6?"#cdfafa":"#fff";
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient></defs>${wing}${spike}${crown}<path d="M32 8 L50 18 V40 L32 57 L14 40 V18 Z" fill="${c}" stroke="#0009" stroke-width="1.5"/><path d="M32 8 L50 18 V40 L32 57 L14 40 V18 Z" fill="url(#${id})"/>${rim}<path d="M32 23 L38.5 31 L32 41 L25.5 31 Z" fill="${gem}" fill-opacity=".9"/><path d="M32 23 L38.5 31 L32 31 Z" fill="#fff"/></svg>`}
+
 /* ladder */
-$("#steps").innerHTML='<div class="trk"><i id="trk"></i></div>'+RANKS.map(r=>`<li><div class="gem" style="--c:${r[2]}"></div><b>${r[0]}</b><span>${r[1]} LP</span></li>`).join("");
+$("#steps").innerHTML='<div class="trk"><i id="trk"></i></div>'+RANKS.map((r,i)=>`<li style="--c:${r[2]}"><span class="em">${emblem(i)}</span><b>${r[0]}</b><span class="lpv">${r[1]}</span></li>`).join("");
 function ladder(lp){const r=rankOf(lp);$("#trk").style.setProperty("--p",Math.min(100,lp/MAX*100));
   [...$("#steps").querySelectorAll("li")].forEach((li,i)=>{li.classList.toggle("on",RANKS[i]==r);li.classList.toggle("dim",lp<RANKS[i][1])});
-  $("#ladT").textContent="Rank: "+r[0]}
-$("#tierKey").innerHTML=TIERS.map(t=>`<span style="color:${t.c}">${t.n} · ${t.lp} LP</span>`).join("");
+  $("#ladT").textContent=r[0];$("#ladT").style.color=r[2]}
+$("#tierKey").innerHTML=TIERS.map(t=>`<div style="--c:${t.c}"><b>${t.n}</b><span>+${t.lp} LP</span></div>`).join("");
 
 function showStats(){const s=st.get("stats",{played:0,best:0,streak:0});
-  $("#stats").innerHTML=`<div><b>${s.played}</b>oynanan</div><div><b>${s.best}</b>en iyi LP</div><div><b>${s.streak}</b>günlük seri</div>`}
-const screen=id=>{for(const s of["home","play","end","party"])$("#"+s).hidden=s!=id;document.querySelector(".wrap").classList.toggle("solo",id=="party")};
+  $("#stats").innerHTML=`<div><b>${s.played}</b><span>maç</span></div><div><b>${s.best}</b><span>en iyi LP</span></div><div><b>${s.streak}</b><span>gün seri</span></div>`}
+const screen=id=>{for(const s of["home","play","end","party"])$("#"+s).hidden=s!=id;document.querySelector(".wrap").classList.toggle("solo",id=="party");window.scrollTo(0,0)};
+function pips(el,cur){el.innerHTML=Array.from({length:7},(_,i)=>{const r=G.res[i];const c=r?(r.t>=0?TIERS[r.t].c:"#6b2a2a"):"";return`<i class="${i===cur?"cur":""}" style="${c?"--c:"+c:""}"></i>`}).join("")}
 
 let G=null,timer=null;
 function start(mode){
@@ -356,35 +436,35 @@ function start(mode){
   let ids;if(mode=="daily")ids=pick(rng(hash(dkey())));else{let seen=st.get("seen",[]);if(seen.length>P.length-30)seen=[];ids=pick(Math.random,new Set(seen));st.set("seen",seen.concat(ids.map(i=>P[i].q)).slice(-1000))}
   G={mode,date:dkey(),ids,i:0,lp:0,res:[]};screen("play");ladder(0);ask()}
 function ask(){
-  const p=P[G.ids[G.i]];G.open=true;
-  $("#pNum").textContent=`Soru ${G.i+1} / 7`+(G.mode=="daily"?" · Günlük":" · Sınırsız");
+  const p=P[G.ids[G.i]];G.open=true;pips($("#pips"),G.i);
+  $("#pNum").textContent=`Soru ${G.i+1} / 7 · `+(G.mode=="daily"?"Günlük maç":"Sınırsız");
   $("#pLp").textContent=G.lp;$("#pQ").innerHTML=p.q;$("#rev").innerHTML="";$("#msg").textContent="";
   const inp=$("#inp");inp.value="";inp.disabled=false;$("#bGo").disabled=false;inp.focus();
   const end=Date.now()+SECS*1000;clearInterval(timer);
-  timer=setInterval(()=>{const left=Math.max(0,end-Date.now());$("#barI").style.transform=`scaleX(${left/SECS/1000})`;
-    $("#bar").classList.toggle("low",left<5000);if(!left)answer(null)},100)}
+  const tick=()=>{const left=Math.max(0,end-Date.now());$("#tRing").style.strokeDashoffset=100-left/SECS/10;$("#tNum").textContent=Math.ceil(left/1000);
+    $("#timer").classList.toggle("low",left<5000);if(!left)answer(null)};tick();timer=setInterval(tick,100)}
 function answer(name){
   if(!G||!G.open)return;G.open=false;clearInterval(timer);
   const p=P[G.ids[G.i]];const r=name?score(p,name):{pct:0,t:-1,lp:0};
-  G.lp+=r.lp;G.res.push({q:G.ids[G.i],a:name,t:r.t,lp:r.lp,pct:r.pct});
+  G.lp+=r.lp;G.res.push({q:G.ids[G.i],a:name,t:r.t,lp:r.lp,pct:r.pct});pips($("#pips"),-1);
   $("#inp").disabled=true;$("#bGo").disabled=true;$("#pLp").textContent=G.lp;ladder(G.lp);
-  const box=document.createElement("div");box.className="rev";
-  const tier=r.t>=0?TIERS[r.t]:null;
-  box.innerHTML=`<div class="ans"></div><div class="tier"></div><p class="pp"></p><p>En popüler cevap: <b>${lbl(p.top[0]||p.pool[0])}</b> · Riftillion'da Bir: <b>${lbl(p.gem)}</b></p><div class="row" style="margin-top:12px"><button class="btn pri" id="bNext">${G.i<6?"Sonraki soru":"Sonucu gör"}</button></div>`;
-  box.querySelector(".ans").textContent=name?lbl(name):"Süre doldu";
-  const tl=box.querySelector(".tier");tl.textContent=tier?`${tier.n} · +${r.lp} LP`:"+0 LP";tl.style.color=tier?tier.c:"var(--bad)";
+  const tier=r.t>=0?TIERS[r.t]:null,box=document.createElement("div");box.className="rev";box.style.setProperty("--c",tier?tier.c:"#ff6b5b");
+  box.innerHTML=`<div class="tier"></div><div class="ans"></div><span class="plus">+${r.lp} LP</span><p class="pp"></p><p>En popüler cevap: <b class="b1"></b> · Riftillion'da Bir: <b class="b2"></b></p><div class="row" style="margin-top:14px"><button class="btn pri" id="bNext">${G.i<6?"Sonraki soru":"Sonucu gör"}</button></div>`;
+  box.querySelector(".tier").textContent=tier?tier.n:"Süre doldu";
+  box.querySelector(".ans").textContent=name?lbl(name):"Cevap yok";
+  box.querySelector(".b1").textContent=lbl(p.top[0]||p.pool[0]);box.querySelector(".b2").textContent=lbl(p.gem);
   box.querySelector(".pp").textContent=name?`Tahmini oyuncu oranı: %${r.pct.toLocaleString("tr-TR",{maximumFractionDigits:1})}`:"Bu sorudan puan alamadın.";
   $("#rev").appendChild(box);$("#bNext").onclick=next;$("#bNext").focus()}
 function next(){if(++G.i<7)ask();else finish(false)}
 function finish(replay){
-  clearInterval(timer);screen("end");ladder(G.lp);const r=rankOf(G.lp);
+  clearInterval(timer);screen("end");ladder(G.lp);const r=rankOf(G.lp),ri=RANKS.indexOf(r);
   if(!replay){
     const s=st.get("stats",{played:0,best:0,streak:0,last:""});s.played++;s.best=Math.max(s.best,G.lp);
     if(G.mode=="daily"){s.streak=s.last==dkey(-1)?s.streak+1:s.last==dkey()?s.streak:1;s.last=dkey();st.set("d_"+dkey(),G)}
     st.set("stats",s);showStats()}
   $("#eTitle").textContent=G.mode=="daily"?(replay?"Bugünün maçını zaten oynadın":"Günlük maç bitti"):"Sınırsız set bitti";
-  $("#eGem").style.setProperty("--c",r[2]);$("#eRank").textContent=r[0];$("#eRank").style.color=r[2];
-  $("#eLp").textContent=`${G.lp} / ${MAX} LP`+(G.mode=="daily"?" · yarın yeni set gelir":"");
+  $("#eGem").innerHTML=emblem(ri);$("#eGem").style.setProperty("--c",r[2]);$("#eRank").textContent=r[0];$("#eRank").style.color=r[2];
+  $("#eLp").textContent=`${G.lp} / ${MAX} LP`+(G.mode=="daily"?" · yarın yeni set gelir":"");pips($("#ePips"),-1);
   const tb=$("#eRows");tb.innerHTML="";
   for(const x of G.res){const tr=document.createElement("tr");const t=x.t>=0?TIERS[x.t]:null;
     tr.innerHTML=`<td>${P[x.q].q}</td><td><span class="a"></span><small></small></td><td></td>`;
@@ -398,16 +478,18 @@ $("#form").addEventListener("submit",e=>{e.preventDefault();if(!G||!G.open)retur
   const v=$("#inp").value.trim();if(!v)return;const n=match(v,P[G.ids[G.i]]);
   if(n)answer(n);else{const f=$("#form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#msg").textContent="Bu soru için geçerli bir cevap değil, tekrar dene.";$("#inp").select()}});
 $("#bDaily").onclick=()=>start("daily");$("#bUnl").onclick=()=>start("unl");$("#bAgain").onclick=()=>start("unl");
-$("#bHome").onclick=()=>{screen("home");ladder(0)};
+const home=()=>{clearInterval(timer);if(G)G.open=false;screen("home");ladder(0)};
+$("#bHome").onclick=home;
 $("#bShare").onclick=async()=>{const t=shareText();
   try{await navigator.clipboard.writeText(t);$("#bShare").textContent="Kopyalandı"}
   catch(e){$("#shareBox").innerHTML='<textarea class="share" readonly></textarea>';const ta=$("#shareBox textarea");ta.value=t;ta.select()}
   setTimeout(()=>$("#bShare").textContent="Sonucu kopyala",1800)};
 
 $("#nQ").textContent=P.length;showStats();ladder(0);screen("home");
-window.RFT={P,match,score,TIERS,lbl,screen,st,ladder,showHome:()=>{screen("home");ladder(0)}};
+window.RFT={P,match,score,TIERS,lbl,screen,st,ladder,showHome:home};
 }
 </script>
+
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 {
@@ -415,6 +497,9 @@ const R=window.RFT, $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PP=R.P.map((_,i)=>i).filter(i=>R.P[i].pool.length>=12);
 const XP=[1,2,3,4,6],XPMAX=10,MAXH=5,PREFIX="riftillion-",ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const TURN=10000;let turnEnd=0,lastTurn=-1,localEnd=0;
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const tokHtml=n=>`<div class="tok" style="--h:${hue(n)}">${esc((String(n).trim()[0]||"?").toUpperCase())}</div>`;
 let peer=null,hostConn=null,conns=new Map(),isHost=false,myId=null,S=null,fuse=null,code="",lastEv=-1,lastHolder=null;
 
 /* ---------- views ---------- */
@@ -434,7 +519,7 @@ function addPlayer(id,name){
 function removePlayer(id){
   const p=pl(id);if(!p)return;
   if(S.phase=="lobby"||p.spec)S.players=S.players.filter(x=>x!==p);
-  else{p.alive=false;p.h=0;p.left=true;if(S.holder==id&&S.phase=="play")S.holder=nextAlive(id);checkWin()}
+  else{p.alive=false;p.h=0;p.left=true;if(S.holder==id&&S.phase=="play"){S.holder=nextAlive(id);startTurn()}checkWin()}
   S.ev++}
 function checkWin(){const alive=S.players.filter(x=>x.alive);if(S.phase!="over"&&S.phase!="lobby"&&alive.length<=1){clearTimeout(fuse);S.phase="over";S.winner=alive[0]?alive[0].id:null;return true}return false}
 function startGame(){
@@ -443,8 +528,8 @@ function startGame(){
   S.winner=null;S.last=null;S.holder=S.players[Math.floor(Math.random()*S.players.length)].id;newRound()}
 function newRound(){
   let i,guard=0;do{i=PP[Math.floor(Math.random()*PP.length)]}while(S.recent.includes(i)&&guard++<50);
-  S.recent=[...S.recent,i].slice(-60);S.pi=i;S.used=[];S.phase="play";S.ev++;
-  clearTimeout(fuse);fuse=setTimeout(explode,12000+Math.random()*20000)}
+  S.recent=[...S.recent,i].slice(-60);S.pi=i;S.used=[];S.phase="play";S.ev++;startTurn()}
+function startTurn(){S.turn=(S.turn||0)+1;turnEnd=Date.now()+TURN;clearTimeout(fuse);fuse=setTimeout(explode,TURN)}
 function answer(id,v){
   if(S.phase!="play"||S.holder!=id)return"Sıra sende değil.";
   const q=R.P[S.pi],n=R.match(String(v).slice(0,60),q);
@@ -452,14 +537,14 @@ function answer(id,v){
   if(S.used.includes(n))return"Bu cevap zaten verildi: "+R.lbl(n);
   S.used.push(n);const sc=R.score(q,n),p=pl(id);let bonus=false;
   p.xp+=XP[sc.t];if(p.xp>=XPMAX){p.xp-=XPMAX;if(p.h<MAXH){p.h++;bonus=true}}
-  S.last={k:"ans",who:id,a:n,t:sc.t,bonus};S.holder=nextAlive(id);S.ev++;return null}
+  S.last={k:"ans",who:id,a:n,t:sc.t,bonus};S.holder=nextAlive(id);S.ev++;startTurn();return null}
 function explode(){
   if(S.phase!="play")return;const p=pl(S.holder);if(!p)return;
   p.h=Math.max(0,p.h-1);if(!p.h)p.alive=false;
   S.last={k:"boom",who:p.id,dead:!p.alive,q:S.pi};S.phase="boom";S.ev++;
   if(!checkWin()){S.holder=p.alive?p.id:nextAlive(p.id);setTimeout(()=>{if(S&&S.phase=="boom"){newRound();push()}},2600)}
   push()}
-function push(){const m={t:"state",s:S};for(const c of conns.values())try{c.send(m)}catch(e){}render()}
+function push(){S.left=S.phase=="play"?Math.max(0,turnEnd-Date.now()):0;const m={t:"state",s:S};for(const c of conns.values())try{c.send(m)}catch(e){}render()}
 function toClient(id,m){const c=conns.get(id);if(c)try{c.send(m)}catch(e){}}
 function hostHandle(id,m){
   if(!m||typeof m!="object"||!S)return;
@@ -503,10 +588,11 @@ function send(m){if(isHost)hostHandle("host",m);else if(hostConn&&hostConn.open)
 function render(){
   if(!S)return;
   if(S.phase=="lobby"){view("pRoom");$("#rCode").textContent=code;
-    $("#rList").innerHTML=S.players.map(p=>`<li>${esc(p.name)}${p.id=="host"?"<small>oda sahibi</small>":""}${p.id==myId?"<small>sen</small>":""}</li>`).join("");
+    $("#rList").innerHTML=S.players.map(p=>`<li>${tokHtml(p.name)}<div>${esc(p.name)}${p.id=="host"?"<small>oda sahibi</small>":""}${p.id==myId?"<small>sen</small>":""}</div></li>`).join("");
     $("#rHostCtl").hidden=!isHost;$("#rStart").disabled=S.players.length<2;
     lmsg(isHost?(S.players.length<2?"Başlamak için en az 2 oyuncu gerekiyor. Kodu arkadaşlarına gönder.":""):"Oda sahibinin oyunu başlatması bekleniyor…","#rMsg");lastEv=S.ev;return}
   view("pGame");
+  if(S.turn!==lastTurn){lastTurn=S.turn;localEnd=Date.now()+(S.left||0)}
   const me=S.players.find(p=>p.id==myId),q=R.P[S.pi];
   $("#gQ").innerHTML=q?q.q:"";
   const alive=S.players.filter(p=>p.alive).length;
@@ -516,7 +602,7 @@ function render(){
   S.players.forEach((p,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,d=document.createElement("div");
     d.className="seat"+(p.id==S.holder&&S.phase!="over"?" hold":"")+(p.alive?"":" dead")+(p.id==myId?" me":"");
     d.style.left=(50+41*Math.cos(a))+"%";d.style.top=(50+41*Math.sin(a))+"%";d.dataset.id=p.id;
-    d.innerHTML=`<div class="nm"></div><div class="hp">${p.alive?"♥".repeat(p.h):(p.left?"ayrıldı":p.spec?"izliyor":"elendi")}</div><div class="xb"><i style="width:${p.alive?p.xp/XPMAX*100:0}%"></i></div>`;
+    d.innerHTML=`${tokHtml(p.name)}<div class="nm"></div><div class="hp">${p.alive?"♥".repeat(p.h):`<em>${p.left?"ayrıldı":p.spec?"izliyor":"elendi"}</em>`}</div><div class="xb"><i style="width:${p.alive?p.xp/XPMAX*100:0}%"></i></div>`;
     d.querySelector(".nm").textContent=p.name;ring.appendChild(d)});
   const hi=S.players.findIndex(p=>p.id==S.holder);
   $("#arrow").style.transform=`rotate(${(-90+hi*360/n)}deg)`;$("#arrow").hidden=S.phase=="over";
@@ -541,12 +627,17 @@ function showType(id,v){const p=S&&S.players.find(x=>x.id==id);const el=$("#gTyp
   el.innerHTML="<small></small><span></span>";el.querySelector("small").textContent=(id==myId?"Sıra sende":p.name+" yazıyor");el.querySelector("span").textContent=v}
 function bad(r){$("#gMsg").textContent=r;const f=$("#gForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");$("#gInp").select()}
 
+function clock(){if(!S||$("#pGame").hidden)return;const play=S.phase=="play",left=play?Math.max(0,localEnd-Date.now()):0;
+  $("#gRing").style.strokeDashoffset=play?100-left/TURN*100:100;$("#gSec").textContent=play?Math.ceil(left/1000):"";
+  $("#bwrap").classList.toggle("low",play&&left<3500)}
+setInterval(clock,100);
 /* ---------- events ---------- */
 let tt=0;
 $("#gInp").addEventListener("input",e=>{const v=e.target.value;showType(myId,v);clearTimeout(tt);tt=setTimeout(()=>send({t:"type",v}),80)});
 $("#gForm").addEventListener("submit",e=>{e.preventDefault();const v=$("#gInp").value.trim();if(!v||!S||S.holder!=myId)return;
   if(isHost){const err=answer("host",v);if(err)bad(err);else push()}else send({t:"ans",v})});
 $("#bParty").onclick=()=>openParty();
+$("#logo").onclick=e=>{e.preventDefault();leave(true);R.showHome()};
 $("#pHost").onclick=host;$("#pJoin").onclick=join;
 $("#pCode").addEventListener("keydown",e=>{if(e.key=="Enter")join()});
 $("#pBack").onclick=()=>{leave(true);R.showHome()};
@@ -556,7 +647,7 @@ $("#rLink").onclick=async()=>{const u=location.origin+location.pathname+"#oda-"+
   try{await navigator.clipboard.writeText(u);$("#rLink").textContent="Kopyalandı"}catch(e){lmsg("Davet linki: "+u,"#rMsg")}setTimeout(()=>$("#rLink").textContent="Davet linkini kopyala",1800)};
 window.addEventListener("beforeunload",()=>{try{peer&&peer.destroy()}catch(e){}});
 const m=/^#oda-([A-Z0-9]{5})$/i.exec(location.hash);if(m)openParty(m[1].toUpperCase());
-window.RFTP={get S(){return S},answer,explode,startGame,addPlayer,removePlayer,host,join,leave,get myId(){return myId}};
+window.RFTP={get S(){return S},answer,explode,startGame,addPlayer,removePlayer,host,join,leave,push,get myId(){return myId}};
 }
 </script>
 </body></html>
